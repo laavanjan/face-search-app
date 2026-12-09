@@ -1,4 +1,4 @@
-# Bias mitigation trade-offs (FAIR-04). Experiment: backend/scripts/fairness_mitigation_experiment.py
+# Bias mitigation trade-offs (FAIR-04). Experiment: apps/backend/scripts/fairness_mitigation_experiment.py
 # Results: governance/evidence/fairness-mitigation.json. Related risk: ethical-impacts.yaml rank 3 (R-03).
 document: fairness-mitigation-tradeoffs
 owner: "@laavanjan"

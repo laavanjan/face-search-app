@@ -33,5 +33,5 @@ scale:
     concurrent_searches: 5
   current_dev: {authorised_users: 5, photos_per_day: 50, searches_per_day: 20}
   limits_in_code: "15 MB upload, MAX_DIM 1600px, SEARCH_MAX_LIMIT 50, SEARCH_MIN_THRESHOLD 0.35, 60s inference deadline"
-environment: "Single-host Docker (docker-compose.yml: Qdrant, FastAPI backend, Next.js frontend); optional Lambda, Qdrant Cloud, S3, Rekognition"
+environment: "Single-host Docker (infra/docker-compose.yml: Qdrant, FastAPI backend, Next.js frontend); optional Lambda, Qdrant Cloud, S3, Rekognition"
 ranked_impacts: governance/ethical-impacts.yaml

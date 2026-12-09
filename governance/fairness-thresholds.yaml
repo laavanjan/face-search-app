@@ -1,4 +1,4 @@
-# Fairness threshold configuration (FAIR-05, FAIR-02). Read by backend/app/services/fairness.py.
+# Fairness threshold configuration (FAIR-05, FAIR-02). Read by apps/backend/app/services/fairness.py.
 # Values are acceptance limits (policy), not measurements. Changing them is a material change.
 document: fairness-thresholds
 owner: "@laavanjan"

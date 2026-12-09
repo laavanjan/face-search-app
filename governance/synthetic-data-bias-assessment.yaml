@@ -3,7 +3,7 @@ document: synthetic-data-bias-assessment
 owner: "@laavanjan"
 assessed: 2026-10-14
 next_review: 2027-01-14
-generator: backend/tests/fixtures/synthetic_faces.py
+generator: apps/backend/tests/fixtures/synthetic_faces.py
 production_guard: "PNG chunk fsa-synthetic=true is rejected unless SYNTHETIC_DATA_ENABLED=true (test-only); test_synthetic_marker_rejected_in_production"
 sources:
   images: "Pillow flat-colour canvases - no faces, no people, no real photos"

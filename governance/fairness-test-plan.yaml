@@ -25,8 +25,8 @@ dataset:
   status: "not yet collected - synthetic-demo used to exercise the pipeline only"   # PLACEHOLDER until real data exists
   storage: "Outside the repository; supplied to CI as an encrypted artifact via FAIRNESS_MANIFEST"
 procedure:
-  evaluate: "python backend/scripts/evaluate_fairness.py --manifest <path> --out governance/evidence/fairness-results.json"
-  mitigate: "python backend/scripts/fairness_mitigation_experiment.py --manifest <path>"
-  monitor: "python backend/scripts/monitor_fairness.py (weekly, .github/workflows/governance-monitoring.yml)"
+  evaluate: "python apps/backend/scripts/evaluate_fairness.py --manifest <path> --out governance/evidence/fairness-results.json"
+  mitigate: "python apps/backend/scripts/fairness_mitigation_experiment.py --manifest <path>"
+  monitor: "python apps/backend/scripts/monitor_fairness.py (weekly, .github/workflows/governance-monitoring.yml)"
 when: ["before any model or threshold change", "weekly monitoring", "after any upheld incorrect_match appeal pattern (>3 per quarter)"]
 results: governance/evidence/fairness-results.json
