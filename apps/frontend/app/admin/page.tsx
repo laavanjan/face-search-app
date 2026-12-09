@@ -60,7 +60,7 @@ export default function AdminPage() {
   if (ready && !can("system:control"))
     return (
       <EmptyState icon="sliders" title="Service Owner console">
-        <Link href="/signin" className="link">Sign in</Link> with an admin key.
+        <Link href="/signin" className="link">Sign in</Link> to open the admin console.
       </EmptyState>
     );
   if (!c)

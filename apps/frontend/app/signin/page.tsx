@@ -19,7 +19,7 @@ export default function SignInPage() {
     setAccessKey(key.trim());
     try {
       const me = await whoami();
-      router.push(me.permissions.includes("photos:write") ? "/" : me.permissions.includes("review:decide") ? "/review" : "/gallery");
+      router.push("/");
     } catch {
       setAccessKey(null);
       setErr("That access key was not accepted.");
@@ -36,8 +36,8 @@ export default function SignInPage() {
         </div>
         <h1 className="text-2xl font-semibold tracking-tight text-fg">Sign in</h1>
         <p className="mb-6 mt-2 text-sm leading-relaxed text-muted">
-          Use the personal access key issued by the Service Owner. Your role (operator, reviewer,
-          admin, viewer) decides what you can do. The key is kept only for this browser tab.
+          Enter your access key (the token in <code className="font-mono">API_KEYS</code> in your backend
+          <code className="font-mono"> .env</code>). It is kept only for this browser tab.
         </p>
         <form onSubmit={submit} className="space-y-4">
           <div>

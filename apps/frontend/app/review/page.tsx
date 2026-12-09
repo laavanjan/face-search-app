@@ -439,7 +439,7 @@ export default function ReviewPage() {
   if (ready && !can("review:decide") && !can("appeals:manage"))
     return (
       <EmptyState icon="shield" title="Reviewer console">
-        This console is for assigned Human Reviewers. <Link href="/signin" className="link">Sign in</Link> with a reviewer key.
+        <Link href="/signin" className="link">Sign in</Link> to review photos and matches.
       </EmptyState>
     );
   if (!ready) return null;
