@@ -52,4 +52,4 @@ logs/
 
 # --- Runtime data (face photos, vectors, governance DB) - never commit ---
 data/
-backend/data/
+apps/backend/data/

@@ -6,7 +6,7 @@
 #   sbom              CycloneDX SBOM of backend + frontend dependencies (artifact `sbom`)
 #   dependency-audit  pip-audit + npm audit; fails on known-vulnerable pinned versions
 #   lockfile          hash-pinned backend lock (pip-compile --generate-hashes); fails
-#                     if backend/requirements.lock is missing or out of date
+#                     if apps/backend/requirements.lock is missing or out of date
 name: Security
 
 on:
@@ -58,9 +58,9 @@ jobs:
       - name: Python dependencies (pip-audit)
         run: |
           pip install pip-audit==2.7.3
-          pip-audit -r backend/requirements.txt -r backend/requirements-dev.txt --desc
+          pip-audit -r apps/backend/requirements.txt -r apps/backend/requirements-dev.txt --desc
       - name: Frontend dependencies (npm audit)
-        working-directory: frontend
+        working-directory: apps/frontend
         run: npm audit --audit-level=high
 
   lockfile:
@@ -71,7 +71,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Resolve hash-pinned lock
-        working-directory: backend
+        working-directory: apps/backend
         run: |
           pip install pip-tools==7.4.1
           pip-compile --quiet --generate-hashes --strip-extras --output-file /tmp/requirements.lock requirements.txt
@@ -81,8 +81,8 @@ jobs:
           path: /tmp/requirements.lock
       - name: Committed lock must match
         run: |
-          if [ ! -f backend/requirements.lock ]; then
-            echo "::error::backend/requirements.lock missing - download the 'requirements.lock' artifact and commit it"; exit 1
+          if [ ! -f apps/backend/requirements.lock ]; then
+            echo "::error::apps/backend/requirements.lock missing - download the 'requirements.lock' artifact and commit it"; exit 1
           fi
-          diff <(grep -E '^[A-Za-z0-9_.-]+==' backend/requirements.lock | sort) <(grep -E '^[A-Za-z0-9_.-]+==' /tmp/requirements.lock | sort) \
-            || { echo "::error::backend/requirements.lock is out of date with requirements.txt"; exit 1; }
+          diff <(grep -E '^[A-Za-z0-9_.-]+==' apps/backend/requirements.lock | sort) <(grep -E '^[A-Za-z0-9_.-]+==' /tmp/requirements.lock | sort) \
+            || { echo "::error::apps/backend/requirements.lock is out of date with requirements.txt"; exit 1; }

@@ -9,13 +9,13 @@ useDefault = true
 [allowlist]
 description = "Placeholders and test-only tokens"
 regexes = [
-  '''change-me[-a-z]*''',                  # example values in backend/.env.example
-  '''(op|rev|admin|view|sam)-token''',     # backend/tests/conftest.py test keys
+  '''change-me[-a-z]*''',                  # example values in apps/backend/.env.example
+  '''(op|rev|admin|view|sam)-token''',     # apps/backend/tests/conftest.py test keys
   '''test-only-key''',
   '''ci-monitor-token''',
   '''PLACEHOLDER[-A-Za-z-]*''',
 ]
 paths = [
-  '''backend/tests/''',
+  '''apps/backend/tests/''',
   '''governance/evidence/''',
 ]

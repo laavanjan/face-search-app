@@ -1,6 +1,6 @@
 name: Deploy
 
-# Deploys main to the AWS EC2 host after CI passes. Setup: deploy/README.md.
+# Deploys main to the AWS EC2 host after CI passes. Setup: infra/deploy/README.md.
 on:
   workflow_run:
     workflows: [CI]
@@ -50,7 +50,7 @@ jobs:
       - name: Build and push backend
         uses: docker/build-push-action@v6
         with:
-          context: backend
+          context: apps/backend
           push: true
           tags: |
             ${{ steps.ecr.outputs.registry }}/${{ env.BACKEND_REPO }}:${{ steps.ref.outputs.sha }}
@@ -61,7 +61,7 @@ jobs:
       - name: Build and push frontend
         uses: docker/build-push-action@v6
         with:
-          context: frontend
+          context: apps/frontend
           push: true
           build-args: NEXT_PUBLIC_API_URL=http://backend:8000
           tags: |
@@ -79,7 +79,7 @@ jobs:
           INSTANCE_ID: ${{ vars.EC2_INSTANCE_ID }}
           REPOSITORY: ${{ github.repository }}
         run: |
-          # The host fetches this commit (for docker-compose.prod.yml, Caddyfile and
+          # The host fetches this commit (for infra/docker-compose.prod.yml, Caddyfile and
           # deploy.sh) with this job's short-lived token, then runs deploy.sh.
           script=$(cat <<EOF
           set -euo pipefail
@@ -89,7 +89,7 @@ jobs:
           auth=\$(printf 'x-access-token:%s' '$GH_TOKEN' | base64 -w0)
           git -c "http.extraheader=AUTHORIZATION: basic \$auth" fetch -q --depth 1 "https://github.com/$REPOSITORY.git" "$SHA"
           git checkout -qf FETCH_HEAD
-          REGISTRY='$REGISTRY' AWS_REGION='$AWS_REGION' IMAGE_TAG='$SHA' bash deploy/deploy.sh
+          REGISTRY='$REGISTRY' AWS_REGION='$AWS_REGION' IMAGE_TAG='$SHA' bash infra/deploy/deploy.sh
           EOF
           )
           jq -n --arg s "$script" '{commands: [$s]}' > params.json

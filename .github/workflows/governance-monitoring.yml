@@ -24,11 +24,11 @@ jobs:
         run: python scripts/check_governance.py
 
       - name: Install backend (without model packages)
-        working-directory: backend
+        working-directory: apps/backend
         run: cat requirements.txt requirements-dev.txt | grep -vE '^(insightface|onnxruntime|-r )' > /tmp/req.txt && pip install -r /tmp/req.txt
 
       - name: Backend test suite (access control, review gates, retention, privacy)
-        working-directory: backend
+        working-directory: apps/backend
         run: pytest
 
       # FAIR-06: weekly fairness monitoring, broken down by protected group.
@@ -38,7 +38,7 @@ jobs:
         env:
           FAIRNESS_MANIFEST: ${{ secrets.FAIRNESS_MANIFEST_PATH }}
           FAIRNESS_REPORT_DIR: fairness-reports
-        run: python backend/scripts/monitor_fairness.py || [ $? -eq 2 ]
+        run: python apps/backend/scripts/monitor_fairness.py || [ $? -eq 2 ]
 
       - name: Keep fairness report
         if: always()
@@ -48,7 +48,7 @@ jobs:
           path: fairness-reports/
 
       - name: API boots and /health is healthy
-        working-directory: backend
+        working-directory: apps/backend
         env:
           API_KEYS: monitor:viewer:ci-monitor-token
           GOVERNANCE_DB_PATH: /tmp/gov/governance.db
