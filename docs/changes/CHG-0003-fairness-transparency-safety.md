@@ -10,7 +10,7 @@
 | Triggers | data, deployment |
 
 ## What changes
-- **Fairness**: offline evaluation module `backend/app/services/fairness.py` (fairlearn MetricFrame, per-group and intersectional FMR/FNMR with 95% CIs), scripts `evaluate_fairness.py`, `fairness_mitigation_experiment.py`, `monitor_fairness.py` (weekly CI step), thresholds/plan/trade-off records. Evaluation-only dependencies in `backend/requirements-dev.txt`.
+- **Fairness**: offline evaluation module `apps/backend/app/services/fairness.py` (fairlearn MetricFrame, per-group and intersectional FMR/FNMR with 95% CIs), scripts `evaluate_fairness.py`, `fairness_mitigation_experiment.py`, `monitor_fairness.py` (weekly CI step), thresholds/plan/trade-off records. Evaluation-only dependencies in `apps/backend/requirements-dev.txt`.
 - **Transparency**: request trace IDs (`app/tracing.py`, `X-Request-ID`), `audit_log.trace_id` + structured `rationale` on every decision, explanation endpoints and confidence bands (`services/explain.py`), signed provenance on outputs (`services/provenance.py`), model card and limitations records, UI limitation text.
 - **Safety**: path/query validation on every endpoint, decompression-bomb limit, 503 fallback after retries, rate limits on failed auth and public appeals (`services/ratelimit.py`), edge-case/adversarial and OOD test suites, robustness script, red-team report.
 - **Privacy/access**: appeal status lookups need a per-appeal access token; data inventory with a schema test; pipeline guard moved to the top of `pipeline.py`.

@@ -61,7 +61,7 @@ Rekognition (when AWS is configured) contributes bounding-box quality scoring; i
 ## Repo layout
 
 ```
-backend/
+apps/backend/
   app/
     main.py              FastAPI app + Mangum handler
     config.py            pydantic-settings, feature toggles, governance settings
@@ -82,25 +82,29 @@ backend/
     jobs/retention.py    one-shot retention sweep (cron / EventBridge)
   tests/                 pytest, synthetic data only, no model download
   Dockerfile
-frontend/
+apps/frontend/
   app/                   /, /search, /gallery, /review, /admin, /appeal, /privacy, /signin
   components/            Dropzone, StatusBar, AuthImage, AppealForm, ConsentCheck, NavAuth
   lib/                   typed API client + session hook
 docs/                    governance, risk, oversight, privacy, change records
 scripts/                 governance document check
-docker-compose.yml       backend + qdrant + frontend
+governance/                machine-readable governance records + evidence
+infra/
+  docker-compose.yml     local stack: backend + qdrant + frontend
+  docker-compose.prod.yml  production stack (EC2, Caddy)
+  deploy/                bootstrap + deploy scripts, Caddyfile, runbook
 ```
 
 ## Getting started
 
 The app runs **with zero AWS credentials** - S3 falls back to local disk, Rekognition is skipped, and Qdrant runs in-memory. Set env vars later to graduate any of those to their cloud counterpart.
 
-Every data endpoint needs an access key. `backend/.env.example` ships three example keys (operator, reviewer, admin) - **replace the tokens** before anyone else can reach the app. Sign in at http://localhost:3000/signin. Because a reviewer cannot approve their own work, try the flow with two keys: upload and search as the operator, approve as the reviewer.
+Every data endpoint needs an access key. It is a **single personal account**: one key (`API_KEYS=me:owner:<token>` in `apps/backend/.env`) that can upload, search, review and administer, with no separate roles. Generate your own token (`python -c "import secrets; print(secrets.token_urlsafe(24))"`), put it in `.env`, and sign in at http://localhost:3000/signin with it. The example config also turns the human review steps off so photos are searchable right after upload; set `REQUIRE_INDEX_REVIEW` / `REQUIRE_SEARCH_REVIEW` to `true` for a shared deployment.
 
 ### Backend
 
 ```bash
-cd backend
+cd apps/backend
 python -m venv .venv
 .venv\Scripts\activate           # Windows
 pip install -r requirements.txt
@@ -113,7 +117,7 @@ First request downloads the InsightFace `buffalo_l` model (~280 MB) into `~/.ins
 ### Frontend
 
 ```bash
-cd frontend
+cd apps/frontend
 npm install
 npm run dev
 ```
@@ -122,13 +126,13 @@ Open http://localhost:3000. `/api/*` and `/photos/*` are proxied to the backend.
 
 ### Environment variables
 
-AWS / Qdrant are optional - leave blank for local mode. See `backend/.env.example` for the full list (access keys, review gates, legal basis, retention, timeouts).
+AWS / Qdrant are optional - leave blank for local mode. See `apps/backend/.env.example` for the full list (access keys, review gates, legal basis, retention, timeouts).
 
 ```
-API_KEYS=name:role:token,...     # roles: viewer, operator, reviewer, admin
+API_KEYS=me:owner:token         # one personal account (legacy roles viewer/operator/reviewer/admin still exist for shared setups)
 DATA_PROCESSING_LEGAL_BASIS=consent
 PHOTO_RETENTION_DAYS=90
-REQUIRE_INDEX_REVIEW=true
+REQUIRE_INDEX_REVIEW=false
 SEARCH_MIN_THRESHOLD=0.35
 AWS_ACCESS_KEY_ID=
 AWS_SECRET_ACCESS_KEY=
@@ -143,10 +147,20 @@ LOCAL_PHOTO_DIR=./data/photos
 ALLOWED_ORIGINS=http://localhost:3000
 ```
 
+### Upload a whole folder (e.g. a Facebook album)
+
+Download the album's photos to a folder, start the app, then:
+
+```bash
+python scripts/upload_folder.py "C:/Users/you/Downloads/album" --key <your token> --consent
+```
+
+It goes through subfolders, shows a result per photo, retries when the server is busy, and is resumable: run it again and finished photos are skipped (`--force` re-uploads, `--dry-run` only lists). `--consent` confirms everyone shown agreed to the processing. Then use the Search page with a photo of yourself. With the default in-memory Qdrant, uploaded photos are lost when the backend restarts - set `QDRANT_URL` or use the Docker setup below to keep them.
+
 ### One-command dev with Docker
 
 ```bash
-docker compose up --build
+docker compose -f infra/docker-compose.yml up --build
 ```
 
 Spins up Qdrant, the FastAPI backend, and the Next.js frontend on `:3000`.
@@ -177,7 +191,7 @@ Interactive docs live at `/docs`.
 ## Tests
 
 ```bash
-cd backend
+cd apps/backend
 pytest
 ```
 

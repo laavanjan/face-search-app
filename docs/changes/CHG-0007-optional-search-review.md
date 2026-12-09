@@ -14,7 +14,7 @@
 - With `false`, `POST /search` completes the case at once: candidates are stored as approved by `auto:no-review`, the query photo is not retained, and the audit log records `search.case_auto_released` instead of `search.case_created`.
 - Matches returned this way carry `reviewed_by: null` and `provenance.human_reviewed: false`; the search page says "not human-checked". The public transparency report and privacy summary report the setting.
 - `require_search_review` is part of the governance snapshot (`config.governance_snapshot`), so changing it pauses indexing and search until an admin approves.
-- Files: `backend/app/config.py`, `services/review.py`, `routes/search.py`, `routes/support.py`, `services/privacy.py`, `frontend/app/search/page.tsx`, `backend/.env.example`, `governance/human-approval-gates.yaml`, tests.
+- Files: `apps/backend/app/config.py`, `services/review.py`, `routes/search.py`, `routes/support.py`, `services/privacy.py`, `apps/frontend/app/search/page.tsx`, `apps/backend/.env.example`, `governance/human-approval-gates.yaml`, tests.
 
 ## Re-evaluation
 - Model / threshold: unchanged.

@@ -1,6 +1,6 @@
 # Changelog
 
-Versions are pinned in `backend/app/version_manifest.json` (code, model, data schema, prompts).
+Versions are pinned in `apps/backend/app/version_manifest.json` (code, model, data schema, prompts).
 Each release is tagged `vX.Y.Z`; material changes have a record in `docs/changes/`.
 
 ## 0.2.1 - 2026-10-14

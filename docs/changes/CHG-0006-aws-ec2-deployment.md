@@ -11,10 +11,10 @@
 
 ## What changes
 - `.github/workflows/deploy.yml`: after CI succeeds on `main`, builds the backend and frontend images, pushes them to ECR and deploys them to one EC2 host through SSM Run Command. AWS access is by GitHub OIDC, limited to the `production` environment of this repository.
-- `backend/Dockerfile`: two-stage build. `insightface` compiles a C++ extension and needs `g++`; the compiler stays in the build stage and the runtime image gets only the virtualenv. Same dependencies, same entrypoint.
-- `frontend/Dockerfile`, `docker-compose.prod.yml`, `deploy/` (Caddyfile, `bootstrap-ec2.sh`, `deploy.sh`, `README.md`), `.dockerignore` files.
-- UI is English-only: Spanish strings (`frontend/locales/es.json`) and the language picker are removed; `governance/access-barriers.yaml` and the accessibility page updated to match.
-- No change to `backend/app/**`, thresholds, model or retention settings.
+- `apps/backend/Dockerfile`: two-stage build. `insightface` compiles a C++ extension and needs `g++`; the compiler stays in the build stage and the runtime image gets only the virtualenv. Same dependencies, same entrypoint.
+- `apps/frontend/Dockerfile`, `infra/docker-compose.prod.yml`, `infra/deploy/` (Caddyfile, `bootstrap-ec2.sh`, `deploy.sh`, `README.md`), `.dockerignore` files.
+- UI is English-only: Spanish strings (`apps/frontend/locales/es.json`) and the language picker are removed; `governance/access-barriers.yaml` and the accessibility page updated to match.
+- No change to `apps/backend/app/**`, thresholds, model or retention settings.
 
 ## Re-evaluation
 - Model / threshold: unchanged, so no new evaluation.
@@ -30,7 +30,7 @@ None.
 - Single host and no standby: outages during deploys and instance failure. Mitigation: EBS snapshots.
 
 ## Rollout and rollback
-First deploy follows `deploy/README.md`. Roll back by redeploying a previous commit or pinning older image tags in `/opt/face-search/stack.env`.
+First deploy follows `infra/deploy/README.md`. Roll back by redeploying a previous commit or pinning older image tags in `/opt/face-search/stack.env`.
 
 ## Approval
 Because the configuration snapshot is new on this host, an admin must approve it before indexing and search start: `POST /admin/config/approve {"change_id": "CHG-0006", ...}`.
