@@ -1,7 +1,7 @@
 """Fairness evaluation (FAIR-01, FAIR-03): per-group and intersectional FMR/FNMR.
 
-    python backend/scripts/evaluate_fairness.py --manifest eval.json --out governance/evidence/fairness-results.json
-    python backend/scripts/evaluate_fairness.py --synthetic-demo   # exercise the pipeline, outcome is always "iterate"
+    python apps/backend/scripts/evaluate_fairness.py --manifest eval.json --out governance/evidence/fairness-results.json
+    python apps/backend/scripts/evaluate_fairness.py --synthetic-demo   # exercise the pipeline, outcome is always "iterate"
 
 Manifest: consented evaluation set with self-reported group labels
 (skin_tone, age_band, gender_presentation) and embeddings produced offline by

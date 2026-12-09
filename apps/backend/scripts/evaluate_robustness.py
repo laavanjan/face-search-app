@@ -1,7 +1,7 @@
 """Distribution-shift / robustness evaluation (SAFE-03).
 
-    python backend/scripts/evaluate_robustness.py --images <dir of consented face photos>
-    python backend/scripts/evaluate_robustness.py --synthetic-demo
+    python apps/backend/scripts/evaluate_robustness.py --images <dir of consented face photos>
+    python apps/backend/scripts/evaluate_robustness.py --synthetic-demo
 
 Applies controlled shifts to each image - blur, low light, over-exposure, heavy
 JPEG compression, downscaling, rotation, occlusion, grayscale, sensor noise -
@@ -30,7 +30,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app.config import get_settings  # noqa: E402
 from app.services import carbon, pipeline  # noqa: E402
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 def _jpeg(img: Image.Image, q: int) -> Image.Image:

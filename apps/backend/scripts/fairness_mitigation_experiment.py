@@ -1,7 +1,7 @@
 """Bias mitigation experiment (FAIR-04): group-blind threshold selection.
 
-    python backend/scripts/fairness_mitigation_experiment.py --manifest eval.json
-    python backend/scripts/fairness_mitigation_experiment.py --synthetic-demo
+    python apps/backend/scripts/fairness_mitigation_experiment.py --manifest eval.json
+    python apps/backend/scripts/fairness_mitigation_experiment.py --synthetic-demo
 
 Sweeps candidate similarity thresholds and reports, for each, overall and
 worst-group FMR/FNMR (fairlearn MetricFrame via app.services.fairness). The
