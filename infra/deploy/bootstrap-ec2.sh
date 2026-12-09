@@ -41,4 +41,4 @@ fi
 
 echo
 echo "Bootstrap done. Site address: $(grep ^SITE_ADDRESS "$APP/stack.env" | cut -d= -f2)"
-echo "Next: create $APP/backend.env (see deploy/README.md), then run the Deploy workflow."
+echo "Next: create $APP/backend.env (see infra/deploy/README.md), then run the Deploy workflow."

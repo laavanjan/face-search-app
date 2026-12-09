@@ -57,7 +57,7 @@ API_KEYS=you:admin:sha256:<hex digest>,rita:reviewer:sha256:<hex digest>
 DATA_ENCRYPTION_KEY=<generated secret>
 ```
 Keep the raw tokens in your password manager; you sign in to the app with them. Any other settings
-from `backend/.env.example` can be added too. `ENVIRONMENT=production` is set by the compose file.
+from `apps/backend/.env.example` can be added too. `ENVIRONMENT=production` is set by the compose file.
 Then `chmod 600 /opt/face-search/backend.env`.
 
 ## 6. GitHub OIDC role for the workflow
@@ -134,7 +134,7 @@ First deploy notes:
 ## Operations
 - **Roll back:** Actions -> Deploy -> run it on an older commit's CI run, or on the host set the
   image tags in `/opt/face-search/stack.env` to an older SHA and run
-  `docker compose --project-name face-search --env-file /opt/face-search/stack.env -f docker-compose.prod.yml up -d`
+  `docker compose --project-name face-search --env-file /opt/face-search/stack.env -f infra/docker-compose.prod.yml up -d`
   from `/opt/face-search/repo`.
 - **Logs:** same directory, `docker compose ... logs -f backend`.
 - **Backups:** `/opt/face-search/data` holds photos (if not in S3), the governance/audit DB and the

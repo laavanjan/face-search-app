@@ -9,8 +9,8 @@ APP=/opt/face-search
 STACK="$APP/stack.env"
 BACKEND_ENV="$APP/backend.env"
 
-[ -f "$STACK" ] || { echo "Missing $STACK. Run deploy/bootstrap-ec2.sh first."; exit 1; }
-[ -f "$BACKEND_ENV" ] || { echo "Missing $BACKEND_ENV. See deploy/README.md."; exit 1; }
+[ -f "$STACK" ] || { echo "Missing $STACK. Run infra/deploy/bootstrap-ec2.sh first."; exit 1; }
+[ -f "$BACKEND_ENV" ] || { echo "Missing $BACKEND_ENV. See infra/deploy/README.md."; exit 1; }
 
 # Refuse to run a production deploy with the example secrets.
 if grep -qi 'change-me' "$BACKEND_ENV"; then
@@ -35,7 +35,7 @@ aws ecr get-login-password --region "$AWS_REGION" \
   | docker login --username AWS --password-stdin "$REGISTRY"
 
 cd "$APP/repo"
-dc() { docker compose --project-name face-search --env-file "$STACK" -f docker-compose.prod.yml "$@"; }
+dc() { docker compose --project-name face-search --env-file "$STACK" -f infra/docker-compose.prod.yml "$@"; }
 
 dc pull
 dc up -d --remove-orphans
