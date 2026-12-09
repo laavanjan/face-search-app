@@ -1,5 +1,5 @@
 // User-facing limitations of the AI (TRAN-02). Keep in step with
-// governance/system-limitations.yaml and backend/app/services/explain.py.
+// governance/system-limitations.yaml and apps/backend/app/services/explain.py.
 
 export const LIMITATIONS: string[] = [
   "A similarity score is an estimate, not an identification.",
