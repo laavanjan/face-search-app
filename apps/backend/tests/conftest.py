@@ -1,6 +1,6 @@
 """Test environment: isolated temp stores, synthetic data allowed, and one
 API key per role. Env vars are set before `app` is imported so the cached
-Settings pick them up (env vars also override any local backend/.env)."""
+Settings pick them up (env vars also override any local apps/backend/.env)."""
 import os
 import tempfile
 
@@ -14,6 +14,7 @@ os.environ.update(
                 "adam:admin:admin-token",
                 "vic:viewer:view-token",
                 "sam:operator+reviewer:sam-token",
+                "me:owner:owner-token",
             ]
         ),
         "ALLOWED_ROLE_BUNDLES": "operator+reviewer",
@@ -40,6 +41,7 @@ REVIEWER = {"Authorization": "Bearer rev-token"}
 ADMIN = {"Authorization": "Bearer admin-token"}
 VIEWER = {"Authorization": "Bearer view-token"}
 SAM = {"Authorization": "Bearer sam-token"}
+OWNER = {"Authorization": "Bearer owner-token"}
 
 
 @pytest.fixture(autouse=True)

@@ -1,7 +1,7 @@
 """Out-of-distribution inputs (SAFE-03): image formats, modes, sizes and
 orientations the pipeline was not designed around must either be normalised to
 a clean 3-channel image or rejected cleanly - never crash or leak metadata.
-Model-level distribution shift is measured by backend/scripts/evaluate_robustness.py.
+Model-level distribution shift is measured by apps/backend/scripts/evaluate_robustness.py.
 """
 import io
 

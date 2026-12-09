@@ -9,7 +9,7 @@ from app.services import audit, db, provenance
 from tests.conftest import ADMIN, OPERATOR, REVIEWER
 from tests.fixtures.synthetic_faces import synthetic_face, synthetic_png
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 def _approved_completed_case(client, seed: int) -> str:

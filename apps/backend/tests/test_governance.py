@@ -11,7 +11,7 @@ from app.logging_setup import RedactingFilter, redact
 from app.main import app
 from app.security import _key_entries
 from app.services import db, pipeline, resilience, retention, storage, vector_store
-from tests.conftest import ADMIN, OPERATOR, REVIEWER, SAM, VIEWER
+from tests.conftest import ADMIN, OPERATOR, OWNER, REVIEWER, SAM, VIEWER
 from tests.fixtures.synthetic_faces import synthetic_face, synthetic_png
 
 
@@ -81,6 +81,18 @@ def test_least_privilege(client):
     assert client.get("/admin/audit", headers=OPERATOR).status_code == 403
     me = client.get("/auth/me", headers=OPERATOR).json()
     assert me["roles"] == ["operator"] and "photos:delete" not in me["permissions"]
+
+
+def test_single_owner_account_can_do_everything(client):
+    """The personal setup: one `owner` key reaches every part of the app."""
+    me = client.get("/auth/me", headers=OWNER).json()
+    assert me["roles"] == ["owner"]
+    for perm in ("photos:read", "photos:write", "photos:search", "photos:delete",
+                 "review:decide", "appeals:manage", "system:control", "audit:read"):
+        assert perm in me["permissions"]
+    assert client.get("/review/photos", headers=OWNER).status_code == 200
+    assert client.get("/admin/controls", headers=OWNER).status_code == 200
+    assert client.get("/gallery", headers=OWNER).status_code == 200
 
 
 def test_photo_id_path_traversal_rejected(client):

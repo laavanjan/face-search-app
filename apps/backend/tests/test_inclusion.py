@@ -11,8 +11,8 @@ from app.services import face_engine, retention, storage, vector_store
 from tests.conftest import OPERATOR, REVIEWER
 from tests.fixtures.synthetic_faces import synthetic_embedding, synthetic_face, synthetic_png
 
-ROOT = Path(__file__).resolve().parents[2]
-FRONTEND = ROOT / "frontend"
+ROOT = Path(__file__).resolve().parents[3]
+FRONTEND = ROOT / "apps" / "frontend"
 
 
 def _upload(client, seed, **form):

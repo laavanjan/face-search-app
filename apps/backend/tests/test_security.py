@@ -14,8 +14,8 @@ from app.version import APP_VERSION, MANIFEST
 from tests.conftest import ADMIN, OPERATOR, REVIEWER, VIEWER
 from tests.fixtures.synthetic_faces import synthetic_face, synthetic_png
 
-ROOT = Path(__file__).resolve().parents[2]
-BACKEND = ROOT / "backend"
+ROOT = Path(__file__).resolve().parents[3]
+BACKEND = ROOT / "apps" / "backend"
 
 
 # --- DOC-07: append-only, tamper-evident audit log --------------------------------
@@ -75,7 +75,7 @@ def test_version_manifest_matches_code():
     s = get_settings()
     reqs = (BACKEND / "requirements.txt").read_text()
     assert app.version == APP_VERSION
-    assert json.loads((ROOT / "frontend" / "package.json").read_text())["version"] == MANIFEST["code"]["frontend_version"]
+    assert json.loads((ROOT / "apps" / "frontend" / "package.json").read_text())["version"] == MANIFEST["code"]["frontend_version"]
     assert MANIFEST["model"]["package"] in reqs and MANIFEST["model"]["runtime"] in reqs
     assert s.face_model_name == MANIFEST["model"]["name"]
     assert s.face_det_size == MANIFEST["model"]["det_size"]
@@ -121,7 +121,7 @@ LLM_PACKAGES = re.compile(r"(?im)^\s*(openai|anthropic|langchain\S*|llama[-_]?in
 def test_no_llm_or_agent_dependencies():
     for f in ("requirements.txt", "requirements-dev.txt"):
         assert not LLM_PACKAGES.search((BACKEND / f).read_text()), f
-    pkg = json.loads((ROOT / "frontend" / "package.json").read_text())
+    pkg = json.loads((ROOT / "apps" / "frontend" / "package.json").read_text())
     deps = {**pkg.get("dependencies", {}), **pkg.get("devDependencies", {})}
     assert not [d for d in deps if re.match(r"(openai|@anthropic-ai|langchain|ai$)", d)]
     for path in (BACKEND / "app").rglob("*.py"):
