@@ -44,4 +44,4 @@ impacts:
     mitigation: "Inference deadline (504), bounded retries, /health, incident runbook"
     residual: low
     owner: System Owner
-verification: "backend/tests/test_governance.py"
+verification: "apps/backend/tests/test_governance.py"

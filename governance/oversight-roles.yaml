@@ -1,5 +1,5 @@
 # Human oversight roles: who, required qualifications, how assigned (HUMO-01, GOV-05).
-# Enforced in code by backend/app/security.py ROLE_PERMISSIONS. Detail: docs/oversight/human-oversight.md
+# Enforced in code by apps/backend/app/security.py ROLE_PERMISSIONS. Detail: docs/oversight/human-oversight.md
 document: oversight-roles
 owner: "@laavanjan"
 next_review: 2027-01-14

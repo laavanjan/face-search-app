@@ -12,6 +12,6 @@ rules:
   recorded: "Each confirmation is audit-logged with notice version (services/privacy.py)"
 enforcement:
   - "Backend refuses upload/search without consent=true (422)"
-  - "tests/test_inclusion.py::test_no_pre_ticked_consent_in_ui fails on pre-checked boxes or a true initial state anywhere in frontend/app or frontend/components"
+  - "tests/test_inclusion.py::test_no_pre_ticked_consent_in_ui fails on pre-checked boxes or a true initial state anywhere in apps/frontend/app or apps/frontend/components"
   - "tests/test_governance.py::test_upload_requires_consent_and_is_recorded"
-ui: [frontend/components/ConsentCheck.tsx, frontend/app/page.tsx, frontend/app/search/page.tsx]
+ui: [apps/frontend/components/ConsentCheck.tsx, apps/frontend/app/page.tsx, apps/frontend/app/search/page.tsx]

@@ -1,4 +1,4 @@
-# Explainability approach (TRAN-03). Code: backend/app/services/explain.py
+# Explainability approach (TRAN-03). Code: apps/backend/app/services/explain.py
 document: explainability
 owner: "@laavanjan"
 next_review: 2027-01-14
@@ -21,4 +21,4 @@ why_this_fits:
 rejected_alternatives:
   - {method: "pixel saliency (Grad-CAM) on the embedder", reason: "not faithful for metric-learning models; reviewers mistake heat-maps for reasons"}
   - {method: "SHAP/LIME on embedding dimensions", reason: "dimensions have no human meaning"}
-verification: "backend/tests/test_transparency.py::test_explanations_and_confidence_bands"
+verification: "apps/backend/tests/test_transparency.py::test_explanations_and_confidence_bands"

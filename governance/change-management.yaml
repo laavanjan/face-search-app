@@ -2,7 +2,7 @@
 document: change-management
 owner: "@laavanjan"
 next_review: 2027-01-14
-versioning: "Semantic versioning; API version in backend/app/main.py; every deployment tagged vX.Y.Z; each embedding records its model"
+versioning: "Semantic versioning; API version in apps/backend/app/main.py; every deployment tagged vX.Y.Z; each embedding records its model"
 reevaluate_before_release_when:
   model_changes:
     triggers:
@@ -23,8 +23,8 @@ reevaluate_before_release_when:
     required_evidence: "Config version, environment, smoke test with /health config_approved=true, approver, rollback plan"
   serious_incidents: "Every P0, and P1 touching a review gate or personal data - see governance/incident-response.yaml"
 enforcement:
-  runtime_gate: "backend/app/services/controls.py fingerprints governance-sensitive settings; indexing and search fail closed (503) until POST /admin/config/approve with a change_id"
-  tested_by: "backend/tests/test_governance.py::test_config_change_requires_approval"
+  runtime_gate: "apps/backend/app/services/controls.py fingerprints governance-sensitive settings; indexing and search fail closed (503) until POST /admin/config/approve with a change_id"
+  tested_by: "apps/backend/tests/test_governance.py::test_config_change_requires_approval"
   ci_gate: ".github/workflows/ci.yml job change-record fails a PR touching sensitive files without docs/changes/CHG-*.md"
   review_gate: ".github/workflows/ci.yml job codeowner-approval + .github/CODEOWNERS"
   audit: "Approval written to audit_log as config.approve with change_id"

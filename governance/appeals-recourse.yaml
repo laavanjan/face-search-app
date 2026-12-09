@@ -1,4 +1,4 @@
-# Appeals and recourse (FAIR-07, HUMO-03, HUMO-05). Code: backend/app/routes/appeals.py, services/appeals.py
+# Appeals and recourse (FAIR-07, HUMO-03, HUMO-05). Code: apps/backend/app/routes/appeals.py, services/appeals.py
 document: appeals-recourse
 owner: "@laavanjan"
 next_review: 2027-01-14
@@ -6,7 +6,7 @@ endpoints:
   submit: "POST /appeals - public, no account needed; returns appeal id + one-time access token"
   status: "GET /appeals/{id} with X-Appeal-Token - appellant only"
   staff: "GET /appeals, POST /appeals/{id}/acknowledge, POST /appeals/{id}/resolve (appeals:manage)"
-  ui: "frontend/app/appeal/page.tsx; 'Report incorrect match' on every released result"
+  ui: "apps/frontend/app/appeal/page.tsx; 'Report incorrect match' on every released result"
 categories: [incorrect_match, indexing_objection, deletion_request, access_request, other]
 timeline:
   restriction: "immediate - referenced photo excluded from search and from released matches"

@@ -2,7 +2,7 @@
 # Human-readable version: GOVERNANCE.md. Model details: governance/model-card.yaml.
 document: system-overview
 owner: "@laavanjan"
-version: 0.2.1            # backend/app/version_manifest.json
+version: 0.2.1            # apps/backend/app/version_manifest.json
 next_review: 2027-01-14
 purpose: >
   Find the photos a given person appears in, within a private photo collection that the

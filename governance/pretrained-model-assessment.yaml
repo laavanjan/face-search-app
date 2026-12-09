@@ -3,7 +3,7 @@ document: pretrained-model-assessment
 owner: "@laavanjan"
 assessed: 2026-10-14
 next_review: 2027-01-14
-model: {name: buffalo_l, source: "InsightFace model zoo", package: "insightface==0.7.3", pinned_in: backend/app/version_manifest.json}
+model: {name: buffalo_l, source: "InsightFace model zoo", package: "insightface==0.7.3", pinned_in: apps/backend/app/version_manifest.json}
 licence:
   code: "MIT (insightface package)"
   weights: "Non-commercial research use only (InsightFace README); commercial use needs a licence from the InsightFace authors"

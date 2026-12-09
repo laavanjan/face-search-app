@@ -12,7 +12,7 @@ over_trust:                 # users trusting the AI too much
 automation_bias:            # reviewers defaulting to the AI even when wrong
   risk: "Reviewer approves whatever the model ranks highly"
   controls:
-    - "Blind first look: model scores hidden in the reviewer console until the reviewer chooses to show them (frontend/app/review/page.tsx)"
+    - "Blind first look: model scores hidden in the reviewer console until the reviewer chooses to show them (apps/frontend/app/review/page.tsx)"
     - "Approving a low-confidence candidate is refused unless acknowledge_low_confidence=true - enforced server-side (review.decide_candidate, test_low_confidence_approval_needs_acknowledgement)"
     - "A written reason is required for every decision and logged"
     - "Reviewer training on face-recognition error and bias (governance/oversight-roles.yaml)"

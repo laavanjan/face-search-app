@@ -30,10 +30,10 @@ escalation_contacts:            # by severity; channels, not personal phone numb
     - {role: System Owner, contact: "@laavanjan", channel: "weekly governance-review issue"}
 runbook:
   detect: ["GET /health (status, indexing_paused, search_paused, config_approved)", "GET /admin/audit", "weekly governance-monitoring workflow"]
-  contain: "POST /admin/controls {indexing_paused: true, search_paused: true} - refuses all face processing (backend/app/services/controls.py)"
+  contain: "POST /admin/controls {indexing_paused: true, search_paused: true} - refuses all face processing (apps/backend/app/services/controls.py)"
   recover: ["restore Qdrant / photo volumes from backup", "redeploy previous tagged image", "rotate API_KEYS / QDRANT_API_KEY if leaked"]
   communicate: "P0 with personal data: notify affected people; assess regulator notice (GDPR 72h)"
-  post_incident_review: "within 5 business days of P0/P1; regression test in backend/tests/"
+  post_incident_review: "within 5 business days of P0/P1; regression test in apps/backend/tests/"
 serious_incident_reevaluation:  # GOV-09 condition 4
   applies_to: [P0, "P1 involving a review gate or personal data"]
   steps:

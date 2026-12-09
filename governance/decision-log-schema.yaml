@@ -1,5 +1,5 @@
-# Decision log schema (DOC-04, TRAN-05, TRAN-06). Table audit_log (backend/app/services/db.py),
-# written by backend/app/services/audit.py on every decision path. Integrity: governance/audit-log-integrity.yaml
+# Decision log schema (DOC-04, TRAN-05, TRAN-06). Table audit_log (apps/backend/app/services/db.py),
+# written by apps/backend/app/services/audit.py on every decision path. Integrity: governance/audit-log-integrity.yaml
 document: decision-log-schema
 owner: "@laavanjan"
 next_review: 2027-01-14
@@ -31,5 +31,5 @@ decision_paths_logged:
   - "control.indexing|search.pause|resume, config.approve, photo.delete, retention.sweep"
 reconstruction: "Given a case id: case_created inputs list candidates and scores; each candidate row has reviewer, reason, score; the close row's inputs list approved/rejected ids; model + threshold + config_fingerprint identify the configuration; trace_id ties it to the request"
 verification:
-  - backend/tests/test_transparency.py::test_decisions_logged_with_trace_and_structured_rationale
-  - backend/tests/test_security.py::test_hash_chain_detects_tampering
+  - apps/backend/tests/test_transparency.py::test_decisions_logged_with_trace_and_structured_rationale
+  - apps/backend/tests/test_security.py::test_hash_chain_detects_tampering

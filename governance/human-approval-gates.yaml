@@ -1,5 +1,5 @@
 # Design of the human approval gates on every high-risk decision path (HUMO-02, HUMO-06, HUMO-07).
-# Implemented in backend/app/services/review.py and controls.py; verified by backend/tests/test_governance.py.
+# Implemented in apps/backend/app/services/review.py and controls.py; verified by apps/backend/tests/test_governance.py.
 document: human-approval-gates
 owner: "@laavanjan"
 next_review: 2027-01-14
