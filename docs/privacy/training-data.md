@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Owner | System Owner (@laavanjan) |
-| Reviewed | 2026-10-14 against `insightface==0.7.3` (pinned in `backend/requirements.txt`) |
+| Reviewed | 2026-10-14 against `insightface==0.7.3` (pinned in `apps/backend/requirements.txt`) |
 | Next review | 2027-01-14, and on any model change ([change-management.md](../governance/change-management.md)) |
 
 **This repository does not train or fine-tune any model.** All ML components are third-party and

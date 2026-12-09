@@ -5,7 +5,7 @@
 | Notice version | 2026-10-14 (`PRIVACY_NOTICE_VERSION`) |
 | Owner | Privacy & Incident Owner |
 | Next review | 2027-01-14 |
-| In-app | Persistent banner in `frontend/app/layout.tsx`; full page at `/privacy`; machine-readable at `GET /policy` |
+| In-app | Persistent banner in `apps/frontend/app/layout.tsx`; full page at `/privacy`; machine-readable at `GET /policy` |
 
 ## 1. AI use disclosure
 
@@ -22,9 +22,9 @@ The same disclosure appears to users before they upload or search (index and sea
 
 | | |
 |---|---|
-| Configured basis | `DATA_PROCESSING_LEGAL_BASIS` - constrained to `consent`, `contract`, `legitimate_interest`, `legal_obligation`, `vital_interests`, `public_task` (`backend/app/config.py`) |
+| Configured basis | `DATA_PROCESSING_LEGAL_BASIS` - constrained to `consent`, `contract`, `legitimate_interest`, `legal_obligation`, `vital_interests`, `public_task` (`apps/backend/app/config.py`) |
 | Default / current | **`consent`** - and, for biometric (special-category) data, explicit consent |
-| Enforcement | With `consent`, `POST /upload` and `POST /search` return 422 unless the operator ticks the (unchecked-by-default) consent confirmation. Each confirmation is audit-logged as `lawful_basis.asserted` with basis, notice version, actor and time (`backend/app/services/privacy.py`). |
+| Enforcement | With `consent`, `POST /upload` and `POST /search` return 422 unless the operator ticks the (unchecked-by-default) consent confirmation. Each confirmation is audit-logged as `lawful_basis.asserted` with basis, notice version, actor and time (`apps/backend/app/services/privacy.py`). |
 | Changing the basis | Is a governance-sensitive change: processing pauses until an admin approves it ([change-management.md](../governance/change-management.md)) |
 
 ## 3. Scope of processing

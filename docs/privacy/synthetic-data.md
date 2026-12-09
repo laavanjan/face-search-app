@@ -5,7 +5,7 @@
 | Owner | System Owner (@laavanjan) |
 | Last reviewed | 2026-10-14 |
 | Next review | 2027-01-14 |
-| Generator | `backend/tests/fixtures/synthetic_faces.py` |
+| Generator | `apps/backend/tests/fixtures/synthetic_faces.py` |
 
 ## 1. Where it comes from
 
@@ -18,13 +18,13 @@ embeddings are used** in the repository or its tests.
 | Face embeddings | `synthetic_embedding(seed)` | NumPy `default_rng(seed).standard_normal(512)`, L2-normalised. Same seed = "same person"; different seeds are near-orthogonal (cosine ≈ 0 ± 0.05). |
 | Detected faces | `synthetic_face(seed)` | Wraps a synthetic embedding in `face_engine.DetectedFace` with a fixed bbox and scores; injected by patching `face_engine.analyze`. |
 
-Reproduce: `cd backend && pytest` - all fixtures are deterministic.
+Reproduce: `cd apps/backend && pytest` - all fixtures are deterministic.
 
 ## 2. Production guard
 
 Synthetic PNGs carry the text chunk `fsa-synthetic=true`. `pipeline.prepare()` rejects any image with
 that marker (HTTP 422) unless `SYNTHETIC_DATA_ENABLED=true`, which is `false` by default and set only by
-`backend/tests/conftest.py`. Fixtures therefore cannot be ingested into real photo or vector stores.
+`apps/backend/tests/conftest.py`. Fixtures therefore cannot be ingested into real photo or vector stores.
 Verified by `tests/test_pipeline.py::test_synthetic_marker_rejected_in_production`.
 
 ## 3. Bias assessment

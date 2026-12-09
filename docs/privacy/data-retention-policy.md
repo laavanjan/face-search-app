@@ -5,7 +5,7 @@
 | Owner | Privacy & Incident Owner |
 | Last reviewed | 2026-10-14 |
 | Next review | 2027-01-14 |
-| Code | `backend/app/services/retention.py`, `backend/app/jobs/retention.py`, `backend/app/config.py` |
+| Code | `apps/backend/app/services/retention.py`, `apps/backend/app/jobs/retention.py`, `apps/backend/app/config.py` |
 
 This schedule is public (also served at `GET /policy` and shown at `/privacy`).
 
@@ -48,6 +48,6 @@ Every deletion is written to the audit log (`photo.delete`, actor, reason).
 
 ## Verification
 
-`backend/tests/test_governance.py::test_delete_endpoint_removes_file_and_vectors`,
+`apps/backend/tests/test_governance.py::test_delete_endpoint_removes_file_and_vectors`,
 `test_retention_ttl_purges_expired_photos`, `test_reject_at_index_review_deletes_photo`,
 `test_deletion_appeal_needs_delete_permission`.

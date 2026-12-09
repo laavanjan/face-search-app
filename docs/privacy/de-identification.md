@@ -49,5 +49,5 @@ differentially private release with a stated total ε and δ - and be added here
 Test data: synthetic only ([synthetic-data.md](synthetic-data.md)). Command:
 
 ```bash
-cd backend && pytest tests/test_pipeline.py tests/test_governance.py
+cd apps/backend && pytest tests/test_pipeline.py tests/test_governance.py
 ```
