@@ -1,4 +1,4 @@
-# Production image for the Next.js frontend (docker-compose.prod.yml).
+# Production image for the Next.js frontend (infra/docker-compose.prod.yml).
 # /api/* and /photos/* are proxied to the backend by the rewrites in next.config.mjs.
 # NEXT_PUBLIC_API_URL is the backend's address on the compose network.
 
