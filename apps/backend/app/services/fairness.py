@@ -1,6 +1,6 @@
 """Offline fairness evaluation and bias mitigation for face matching.
 
-Used by backend/scripts/evaluate_fairness.py, fairness_mitigation_experiment.py
+Used by apps/backend/scripts/evaluate_fairness.py, fairness_mitigation_experiment.py
 and monitor_fairness.py - never by the API at request time.
 
 - Metrics (fairlearn MetricFrame), computed separately per protected group and
@@ -27,7 +27,7 @@ import numpy as np
 import pandas as pd
 from fairlearn.metrics import MetricFrame, count, false_negative_rate, false_positive_rate
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[4]
 THRESHOLDS_FILE = ROOT / "governance" / "fairness-thresholds.yaml"
 ATTRIBUTES = ("skin_tone", "age_band", "gender_presentation")
 

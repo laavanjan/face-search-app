@@ -4,7 +4,7 @@
   INFERENCE_CPU_SECONDS_PER_DAY (app/config.py). When spent, new uploads and
   searches get 503 until midnight UTC - this bounds energy use and runaway
   batch jobs. Usage is shown in GET /admin/controls.
-- Carbon tracking: offline evaluation runs (backend/scripts/evaluate_*.py) are
+- Carbon tracking: offline evaluation runs (apps/backend/scripts/evaluate_*.py) are
   wrapped in codecarbon's OfflineEmissionsTracker, appending energy (kWh) and
   CO2e to governance/evidence/emissions.csv. codecarbon is an evaluation-only
   dependency (requirements-dev.txt); without it the runs still work and log
