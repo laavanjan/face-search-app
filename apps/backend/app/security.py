@@ -19,6 +19,15 @@ from app.config import get_settings
 log = logging.getLogger(__name__)
 
 ROLE_PERMISSIONS: dict[str, frozenset[str]] = {
+    # The single personal account: everything. This is the only role the app's
+    # docs, sign-in page and example config use. The narrower roles below are
+    # kept for shared deployments that want separation of duties.
+    "owner": frozenset(
+        {
+            "photos:read", "photos:write", "photos:search", "photos:delete",
+            "review:decide", "appeals:manage", "system:control", "audit:read",
+        }
+    ),
     # Can browse the indexed library.
     "viewer": frozenset({"photos:read"}),
     # Uploads photos and runs searches. Results stay hidden until reviewed.
