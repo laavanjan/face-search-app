@@ -17,5 +17,5 @@ pull request reviewed by the Code Owner. Keep personal contact details out of th
 
 | Date | Reviewer | Result |
 |---|---|---|
-| 2026-10-14 | @laavanjan | Register created. Example keys in `backend/.env.example` are placeholders, not assignments. |
+| 2026-10-14 | @laavanjan | Register created. Example keys in `apps/backend/.env.example` are placeholders, not assignments. |
 | 2026-10-14 | @laavanjan | System Owner assigned as interim Human Reviewer. One person now holds both roles, so separation of duties is not met: `ALLOW_SELF_REVIEW` stays `false`, and searches this person runs cannot be released until a second reviewer is assigned (R-07). |

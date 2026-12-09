@@ -5,7 +5,7 @@
 | Owner | System Owner (@laavanjan) |
 | Last reviewed | 2026-10-14 |
 | Next review | 2027-01-14 |
-| Code | `backend/app/security.py`, `backend/app/services/review.py`, `backend/app/services/controls.py`, `backend/app/routes/review.py`, `frontend/app/review/page.tsx`, `frontend/app/admin/page.tsx` |
+| Code | `apps/backend/app/security.py`, `apps/backend/app/services/review.py`, `apps/backend/app/services/controls.py`, `apps/backend/app/routes/review.py`, `apps/frontend/app/review/page.tsx`, `apps/frontend/app/admin/page.tsx` |
 
 ## 1. Roles
 

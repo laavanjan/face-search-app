@@ -5,7 +5,7 @@
 | Owner | Human Reviewer (process); System Owner (escalation) |
 | Last reviewed | 2026-10-14 |
 | Next review | 2027-01-14 |
-| User-facing page | `/appeal` (`frontend/app/appeal/page.tsx`) |
+| User-facing page | `/appeal` (`apps/frontend/app/appeal/page.tsx`) |
 | API | `POST /appeals` (public), `GET /appeals/{id}` (public status), `GET /appeals`, `POST /appeals/{id}/acknowledge`, `POST /appeals/{id}/resolve` (`appeals:manage`) |
 
 ## Who can appeal, and what

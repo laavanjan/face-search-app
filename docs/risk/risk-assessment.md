@@ -53,7 +53,7 @@ Full analysis: [stakeholder-impact-assessment.md](../governance/stakeholder-impa
 ## 4. Scale and environment
 
 ### Environment
-- Local / single-host Docker: `docker-compose.yml` runs Qdrant (`./data/qdrant`), the FastAPI backend (`./data/photos`, `./data/governance`), and the Next.js frontend. In-memory Qdrant when `QDRANT_URL` is blank.
+- Local / single-host Docker: `infra/docker-compose.yml` runs Qdrant (`./data/qdrant`, relative to the repo root), the FastAPI backend (`./data/photos`, `./data/governance`), and the Next.js frontend. In-memory Qdrant when `QDRANT_URL` is blank.
 - Optional: AWS Lambda via Mangum, Qdrant Cloud, S3 + Rekognition.
 
 ### Current and planned scale (assumptions to validate)
