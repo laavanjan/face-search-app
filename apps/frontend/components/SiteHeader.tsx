@@ -2,22 +2,22 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { Icon, type IconName } from "@/components/ui";
-import { setAccessKey } from "@/lib/api";
+import { getPolicy, setAccessKey } from "@/lib/api";
 import { useT } from "@/lib/i18n";
 import { useSession } from "@/lib/session";
 
-type NavItem = { href: string; key: string; icon: IconName; perm?: string };
+type NavItem = { href: string; key: string; icon: IconName; perm?: string; reviewOnly?: boolean };
 
-// Workspace links appear by permission; appeal and privacy are always visible
-// so people without an account can find them.
+// One account, one short menu. Review only shows up when a review step is switched on
+// (REQUIRE_INDEX_REVIEW / REQUIRE_SEARCH_REVIEW). Appeal and Admin pages still work at
+// /appeal and /admin but are not in the menu.
 const NAV: NavItem[] = [
   { href: "/", key: "nav.index", icon: "upload", perm: "photos:write" },
   { href: "/search", key: "nav.search", icon: "search", perm: "photos:search" },
   { href: "/gallery", key: "nav.gallery", icon: "image", perm: "photos:read" },
-  { href: "/review", key: "nav.review", icon: "shield", perm: "review:decide" },
-  { href: "/admin", key: "nav.admin", icon: "sliders", perm: "system:control" },
-  { href: "/appeal", key: "nav.appeal", icon: "flag" },
+  { href: "/review", key: "nav.review", icon: "shield", perm: "review:decide", reviewOnly: true },
   { href: "/privacy", key: "nav.privacy", icon: "lock" },
 ];
 
@@ -25,7 +25,13 @@ export default function SiteHeader() {
   const { me, ready, can } = useSession();
   const { t } = useT();
   const path = usePathname();
-  const items = NAV.filter((n) => !n.perm || can(n.perm));
+  const [reviewOn, setReviewOn] = useState(false);
+  useEffect(() => {
+    getPolicy()
+      .then((p) => setReviewOn(p.human_review.indexing_requires_approval || p.human_review.search_results_require_approval))
+      .catch(() => {});
+  }, []);
+  const items = NAV.filter((n) => (!n.perm || can(n.perm)) && (!n.reviewOnly || reviewOn));
   const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
 
   return (
@@ -52,12 +58,10 @@ export default function SiteHeader() {
                 </span>
                 <span className="hidden px-1.5 leading-tight sm:block">
                   <span className="block text-sm font-medium text-fg">{me.name}</span>
-                  <span className="block text-xs capitalize text-subtle">{me.roles.join(", ")}</span>
                 </span>
                 <button
                   className="btn-ghost !px-3"
                   onClick={() => setAccessKey(null)}
-                  title={`Roles: ${me.roles.join(", ")}`}
                   aria-label={`${t("nav.signout")} (${me.name})`}
                 >
                   <Icon name="logout" />
