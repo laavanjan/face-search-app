@@ -1,5 +1,5 @@
-# Production stack for a single EC2 host (see deploy/README.md).
-# Run by deploy/deploy.sh; image tags and SITE_ADDRESS come from /opt/face-search/stack.env.
+# Production stack for a single EC2 host (see infra/deploy/README.md).
+# Run by infra/deploy/deploy.sh; image tags and SITE_ADDRESS come from /opt/face-search/stack.env.
 # Only Caddy publishes ports. Qdrant, the backend and the frontend stay on the internal network.
 
 services:
