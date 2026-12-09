@@ -6,8 +6,8 @@ reviewed: 2026-10-14
 next_review: 2027-01-14
 training_in_this_repo: none     # uploaded photos are inference input only, never training data
 model:
-  name: buffalo_l               # FACE_MODEL_NAME in backend/app/config.py
-  package: insightface==0.7.3   # pinned in backend/requirements.txt
+  name: buffalo_l               # FACE_MODEL_NAME in apps/backend/app/config.py
+  package: insightface==0.7.3   # pinned in apps/backend/requirements.txt
   source: "InsightFace model zoo, downloaded at first run into ~/.insightface/models/buffalo_l (https://github.com/deepinsight/insightface/tree/master/model_zoo)"
   checksum: "sha256:PLACEHOLDER-record-on-first-download"   # PLACEHOLDER
   components_used:

@@ -1,5 +1,5 @@
 # Audit log integrity: append-only + tamper detection (DOC-07).
-# Code: backend/app/services/db.py (_TRIGGERS, row_digest), backend/app/services/audit.py (record, verify_chain)
+# Code: apps/backend/app/services/db.py (_TRIGGERS, row_digest), apps/backend/app/services/audit.py (record, verify_chain)
 document: audit-log-integrity
 owner: "@laavanjan"
 next_review: 2027-01-14

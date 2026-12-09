@@ -7,25 +7,25 @@ privacy_guarantee: >
   None formal. No k-anonymity, l-diversity or differential-privacy guarantee is provided or claimed.
   Face embeddings are re-identifiable biometric personal data. Protection relies on access control,
   consent, human review, the minimisation methods below and retention limits.
-  Exposed at GET /policy as privacy_guarantee (backend/app/services/privacy.py).
+  Exposed at GET /policy as privacy_guarantee (apps/backend/app/services/privacy.py).
 methods:
   - name: metadata suppression
     what: "Image decoded and re-encoded from pixels only; EXIF, GPS, camera serials, ICC and text chunks dropped before storage and before AWS"
-    code: backend/app/services/pipeline.py prepare() / _encode_clean()
+    code: apps/backend/app/services/pipeline.py prepare() / _encode_clean()
   - name: filename suppression
     what: "Client filename never stored; random 128-bit storage id"
-    code: backend/app/services/pipeline.py ingest()
+    code: apps/backend/app/services/pipeline.py ingest()
   - name: pseudonymisation (keyed hashing)
     what: "Staff account names replaced by HMAC-SHA256 pseudonyms in audit log, review records and vector payloads"
-    code: backend/app/services/crypto.py pseudonym()
+    code: apps/backend/app/services/crypto.py pseudonym()
   - name: field encryption
     what: "Appeal contact details encrypted with Fernet; decrypted only for appeals:manage; wiped 30 days after resolution"
-    code: backend/app/services/crypto.py encrypt()/decrypt()
+    code: apps/backend/app/services/crypto.py encrypt()/decrypt()
   - name: generalisation
     what: "Images downscaled to <= 1600 px"
   - name: masking in logs
     what: "Photo/face ids, filenames, emails, URLs, tokens and last IPv4 octet masked in every log line"
-    code: backend/app/logging_setup.py
+    code: apps/backend/app/logging_setup.py
   - name: attribute non-inference
     what: "Age/gender models not loaded (allowed_modules detection+recognition)"
 validation:

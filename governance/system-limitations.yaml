@@ -1,6 +1,6 @@
 # How the system can fail and when it is uncertain (TRAN-02).
-# User-facing text: backend/app/services/explain.py (BAND_MEANING, CAVEATS -> API `limitations`,
-# `confidence_band`) and frontend/lib/limitations.ts (search, review and privacy pages).
+# User-facing text: apps/backend/app/services/explain.py (BAND_MEANING, CAVEATS -> API `limitations`,
+# `confidence_band`) and apps/frontend/lib/limitations.ts (search, review and privacy pages).
 document: system-limitations
 owner: "@laavanjan"
 next_review: 2027-01-14
@@ -21,4 +21,4 @@ uncertainty_signals:
 abstention: "Below MIN_DET_SCORE / MIN_FACE_SIZE no face is used; below SEARCH_MIN_THRESHOLD nothing is proposed"
 user_facing_text:
   api: "SearchCaseResponse.limitations, SearchMatch.confidence_band + band_meaning, /search/cases/{id}/explain"
-  ui: "frontend/lib/limitations.ts shown on search results, reviewer console and /privacy"
+  ui: "apps/frontend/lib/limitations.ts shown on search results, reviewer console and /privacy"

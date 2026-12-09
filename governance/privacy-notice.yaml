@@ -1,5 +1,5 @@
 # Privacy and AI-use notice - documentation copy of what the UI shows (PRIV-03, TRAN-01).
-# UI: frontend/app/layout.tsx (banner), frontend/app/privacy/page.tsx, frontend/app/page.tsx. API: GET /policy
+# UI: apps/frontend/app/layout.tsx (banner), apps/frontend/app/privacy/page.tsx, apps/frontend/app/page.tsx. API: GET /policy
 document: privacy-notice
 owner: Privacy & Incident Owner (@laavanjan, interim)
 notice_version: 2026-10-14
