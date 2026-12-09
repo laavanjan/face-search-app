@@ -1,6 +1,6 @@
 # Build stage: insightface compiles a C++ extension, so it needs a compiler.
 # The compiler stays in this stage; the final image only gets the finished virtualenv.
-FROM python:3.11-slim AS build
+FROM python:3.13-slim AS build
 
 ENV PIP_NO_CACHE_DIR=1
 
@@ -12,7 +12,7 @@ COPY requirements.txt .
 RUN python -m venv /opt/venv \
     && /opt/venv/bin/pip install -r requirements.txt
 
-FROM python:3.11-slim
+FROM python:3.13-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
