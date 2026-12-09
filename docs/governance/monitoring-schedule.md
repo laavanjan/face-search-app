@@ -15,7 +15,7 @@
 | **Weekly (Mon 06:00 UTC)** | Automated: test suite, API boots and `/health` is healthy, governance documents present and not past their review date | `.github/workflows/governance-monitoring.yml` | Workflow run; on failure a GitHub issue labelled `governance-review` is opened automatically |
 | Weekly | Review queue health: pending index approvals, pending search cases, appeals approaching or past SLA | `/review` console; `GET /appeals` shows `overdue` | Note in the weekly `governance-review` issue |
 | Monthly | Access review: who holds which key and role in `API_KEYS`; remove leavers; confirm reviewer training is current | `docs/oversight/oversight-register.md` | Register updated with date |
-| Monthly | Configuration review: `backend/.env` / deployment env vs. last approved baseline; AWS/Qdrant settings | `GET /admin/controls` → `config.approved` | Register or `governance-review` issue |
+| Monthly | Configuration review: `apps/backend/.env` / deployment env vs. last approved baseline; AWS/Qdrant settings | `GET /admin/controls` → `config.approved` | Register or `governance-review` issue |
 | Monthly | Dependency and vulnerability review | `pip list --outdated`, `npm outdated`, GitHub Dependabot alerts | `governance-review` issue |
 | Quarterly | Full governance review: risk register, risk assessment, regulatory applicability, retention policy, this schedule | All documents in [docs/README.md](../README.md) | New "Last reviewed" dates committed via PR |
 

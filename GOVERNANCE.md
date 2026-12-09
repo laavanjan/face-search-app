@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| System | Face Search API + web UI (`backend/`, `frontend/`, `docker-compose.yml`, Qdrant / photo storage) |
+| System | Face Search API + web UI (`apps/backend/`, `apps/frontend/`, `infra/docker-compose.yml`, Qdrant / photo storage) |
 | Risk tier | **High** - biometric identification (see [docs/risk/risk-assessment.md](docs/risk/risk-assessment.md)) |
 | Accountable owner | **@laavanjan** (System Owner) |
 | Document owner | @laavanjan |
@@ -40,7 +40,7 @@ The system must **not** be used to:
 - infer age, gender, ethnicity, emotion or other attributes (the code deliberately does not load those models);
 - retrain, fine-tune or benchmark models on uploaded photos or embeddings, or export them as a dataset.
 
-The UI repeats this at the point of use (`frontend/app/layout.tsx`, `/privacy`), and every upload and
+The UI repeats this at the point of use (`apps/frontend/app/layout.tsx`, `/privacy`), and every upload and
 search requires a consent confirmation that is written to the audit log.
 
 ## 4. Accountability and oversight roles
@@ -51,7 +51,7 @@ Roles, qualifications and how people are assigned are defined in
 
 | Role | Accountable for | Enforced in code by |
 |---|---|---|
-| System Owner (@laavanjan) | Overall operation and risk acceptance; approves material changes; incident commander | `admin` role → `system:control`, `photos:delete`, `audit:read` (`backend/app/security.py`) |
+| System Owner (@laavanjan) | Overall operation and risk acceptance; approves material changes; incident commander | `admin` role → `system:control`, `photos:delete`, `audit:read` (`apps/backend/app/security.py`) |
 | Human Reviewer | Indexing approval, verifying search candidates, appeals | `reviewer` role → `review:decide`, `appeals:manage` |
 | Privacy & Incident Owner (@laavanjan, interim) | Deletion/access requests, retention, breach handling | `admin` role; appeal resolution with `delete_photo` |
 | Operator | Lawful, in-scope use of upload and search | `operator` role → `photos:write`, `photos:search` |
@@ -64,7 +64,7 @@ Code-level gates:
 
 - **Deny-by-default RBAC**: every data endpoint requires a key whose role grants the specific permission (401/403 otherwise).
 - **Separation of duties**: a reviewer cannot approve their own upload or search (`ALLOW_SELF_REVIEW=false`).
-- **Approval gate on governance-sensitive config**: changing the model, detection thresholds, search floor, AWS usage, legal basis or retention pauses indexing and search until an admin approves the change with a change-record id (`backend/app/services/controls.py`).
+- **Approval gate on governance-sensitive config**: changing the model, detection thresholds, search floor, AWS usage, legal basis or retention pauses indexing and search until an admin approves the change with a change-record id (`apps/backend/app/services/controls.py`).
 - **Stop switch**: admins can pause indexing or search instantly (`POST /admin/controls`).
 - **Audit log**: every approval, rejection, stop, deletion, config approval and consent confirmation is recorded with actor and role.
 

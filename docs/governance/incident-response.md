@@ -31,7 +31,7 @@ channels below; the oversight register lists the current assignee for each role.
 
 ### Detect
 - `GET /health` - `status`, `storage`, `vector_store`, `indexing_paused`, `search_paused`, `config_approved`.
-- Backend logs (stdout; format set in `backend/app/logging_setup.py`, personal data redacted).
+- Backend logs (stdout; format set in `apps/backend/app/logging_setup.py`, personal data redacted).
 - Audit log: `GET /admin/audit` (admin) - who approved, deleted, paused, what config was approved.
 - Weekly monitoring workflow failure issues; appeals flagged `overdue`.
 
@@ -48,7 +48,7 @@ channels below; the oversight register lists the current assignee for each role.
 ### Recover
 - Check `QDRANT_URL` reachability and the `./data/qdrant` volume; restart the `qdrant` container.
 - Check the `./data/photos` and `./data/governance` volumes (or S3 bucket) are intact; restore from backup if needed.
-- Roll back: redeploy the previous tagged backend image (`docker compose up -d --build` from the previous tag).
+- Roll back: redeploy the previous tagged backend image (`docker compose -f infra/docker-compose.yml up -d --build` from the previous tag).
 - If AWS is enabled: verify Rekognition/S3 credentials and region in the deployment env.
 - Resume with `POST /admin/controls` only after the System Owner approves (re-evaluation rules in [change-management.md §3.4](change-management.md)).
 
@@ -57,7 +57,7 @@ channels below; the oversight register lists the current assignee for each role.
 - Close-out note in the issue/advisory.
 
 ### Post-incident review (within 5 business days of P0/P1)
-Timeline, root cause, what worked and what did not, regression test added in `backend/tests/`, risk
+Timeline, root cause, what worked and what did not, regression test added in `apps/backend/tests/`, risk
 register updated, re-evaluation record in `docs/changes/` if a model/threshold/config changed.
 
 ## 4. Logs to preserve

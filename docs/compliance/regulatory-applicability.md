@@ -13,7 +13,7 @@
 
 ## 1. Why biometric law applies
 
-The service turns uploaded photos into 512-d face embeddings (`backend/app/services/face_engine.py`) and
+The service turns uploaded photos into 512-d face embeddings (`apps/backend/app/services/face_engine.py`) and
 compares them 1:N to find the same person (`pipeline.search`). That is processing of **biometric data
 for the purpose of uniquely identifying a natural person**, which most privacy regimes treat as a
 special or sensitive category.
@@ -38,7 +38,7 @@ Status: **Implemented** (code/test evidence), **Documented** (policy only), **Ga
 | Requirement | Source | Implementation / evidence | Owner | Status / gap |
 |---|---|---|---|---|
 | Lawful basis + explicit consent for biometrics | GDPR 6, 9(2)(a); BIPA 15(b) | `DATA_PROCESSING_LEGAL_BASIS` (enum, `config.py`); `/upload` and `/search` reject without `consent=true` and log `lawful_basis.asserted` with notice version (`services/privacy.py`); unchecked consent box in UI | System Owner | Implemented. Gap: consent is asserted by the operator, not collected from each data subject. Target: per-subject consent records before any organisational deployment (2027-01-14). |
-| Transparency / notice at collection | GDPR 13; CCPA 1798.100; AI Act 50 | Persistent AI notice in `frontend/app/layout.tsx`; `/privacy` page; `GET /policy`; [privacy-and-ai-use.md](../privacy/privacy-and-ai-use.md) | System Owner | Implemented |
+| Transparency / notice at collection | GDPR 13; CCPA 1798.100; AI Act 50 | Persistent AI notice in `apps/frontend/app/layout.tsx`; `/privacy` page; `GET /policy`; [privacy-and-ai-use.md](../privacy/privacy-and-ai-use.md) | System Owner | Implemented |
 | Public retention schedule + destruction | BIPA 15(a); GDPR 5(1)(e); TX CUBI | `PHOTO_RETENTION_DAYS` TTL enforced by `services/retention.py` (hourly sweep + `python -m app.jobs.retention`); [data-retention-policy.md](../privacy/data-retention-policy.md) | Privacy Owner | Implemented |
 | Right to erasure / deletion | GDPR 17; CCPA 1798.105 | `DELETE /photos/{id}`; appeal category `deletion_request` with `delete_photo` action; removes file + all vectors + pending candidates (`test_delete_endpoint_removes_file_and_vectors`) | Privacy Owner | Implemented |
 | Right to object / restrict | GDPR 18, 21 | Appeal of category `indexing_objection` / `incorrect_match` immediately sets photo `disputed` (excluded from search) | Human Reviewer | Implemented |

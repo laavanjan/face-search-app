@@ -9,9 +9,9 @@
 
 ## 1. Versioning
 
-- The API version is `FastAPI(version=...)` in `backend/app/main.py`; the frontend version is `frontend/package.json`. Both follow **semantic versioning**: MAJOR for breaking API or data-model changes, MINOR for new capability, PATCH for fixes.
+- The API version is `FastAPI(version=...)` in `apps/backend/app/main.py`; the frontend version is `apps/frontend/package.json`. Both follow **semantic versioning**: MAJOR for breaking API or data-model changes, MINOR for new capability, PATCH for fixes.
 - Every deployment is tagged `vX.Y.Z` in git. Each embedding in Qdrant records the `model` that produced it, so an index can always be traced to a model.
-- Model identity is configuration, not code: `FACE_MODEL_NAME` and `FACE_DET_SIZE` (`backend/app/config.py`). The InsightFace package version is pinned in `backend/requirements.txt`.
+- Model identity is configuration, not code: `FACE_MODEL_NAME` and `FACE_DET_SIZE` (`apps/backend/app/config.py`). The InsightFace package version is pinned in `apps/backend/requirements.txt`.
 
 ## 2. Change classes
 
@@ -36,7 +36,7 @@ impact** - embeddings from different models are not comparable, so a model chang
 every stored photo before search is re-enabled.
 
 ### 3.2 Data changes
-- Image preprocessing in `backend/app/services/pipeline.py`: EXIF transpose, RGB conversion, `MAX_DIM` resizing, re-encoding.
+- Image preprocessing in `apps/backend/app/services/pipeline.py`: EXIF transpose, RGB conversion, `MAX_DIM` resizing, re-encoding.
 - Sources of indexed photos, what is stored by `storage.save` or written by `vector_store.upsert` (payload allowlist).
 - The evaluation dataset, its labelling rules, or its composition.
 - Retention periods or legal basis.
@@ -59,7 +59,7 @@ data loss:
 1. Pause affected processing (`POST /admin/controls`) until the re-evaluation is complete.
 2. Record impacted records and versions, preserve logs and configuration.
 3. Assess whether `pipeline.ingest` / `pipeline.search` thresholds, the model, or the review gates need re-validation.
-4. Add a regression test for the failure mode next to `backend/tests/` and link it from the incident record.
+4. Add a regression test for the failure mode next to `apps/backend/tests/` and link it from the incident record.
 5. The System Owner approves resumption; the approval is recorded in the audit log.
 
 ## 4. How this is enforced
@@ -68,7 +68,7 @@ data loss:
 |---|---|
 | Code Owner review on every path | `.github/CODEOWNERS` + branch protection (owner must enable in GitHub settings) |
 | PR fails if governance-sensitive files change without a new `docs/changes/CHG-*.md` | `.github/workflows/ci.yml` → job `change-record` |
-| Running system refuses to index or search after a governance-sensitive config change until an admin approves it with a change id | `backend/app/services/controls.py` (`ensure_allowed`, `approve_config`), `POST /admin/config/approve` |
+| Running system refuses to index or search after a governance-sensitive config change until an admin approves it with a change id | `apps/backend/app/services/controls.py` (`ensure_allowed`, `approve_config`), `POST /admin/config/approve` |
 | PR checklist | `.github/pull_request_template.md` |
 
-Governance-sensitive settings are listed in `Settings.governance_snapshot()` in `backend/app/config.py`.
+Governance-sensitive settings are listed in `Settings.governance_snapshot()` in `apps/backend/app/config.py`.
