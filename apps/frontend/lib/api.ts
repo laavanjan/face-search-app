@@ -48,6 +48,7 @@ export type Health = {
 };
 export type Me = { name: string; roles: string[]; permissions: string[] };
 export type Policy = {
+  public_search_enabled?: boolean;
   legal_basis: string;
   consent_required: boolean;
   privacy_notice_url: string;
@@ -179,6 +180,57 @@ const post = <T>(path: string, body: unknown) =>
   });
 
 export const whoami = () => json<Me>("/auth/me");
+
+/** Admin sign-in with username + password. Returns a short session token. */
+export async function login(username: string, password: string): Promise<string> {
+  const r = await fetch("/api/auth/login", {
+    method: "POST",
+    cache: "no-store",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password }),
+  });
+  if (r.status === 429) throw new Error("Too many attempts. Please wait a few minutes and try again.");
+  if (!r.ok) throw new Error("Wrong username or password.");
+  return (await r.json()).token as string;
+}
+
+export async function logout() {
+  try {
+    await call("/auth/logout", { method: "POST" });
+  } catch {
+    /* the session may already be gone */
+  }
+  setAccessKey(null);
+}
+
+// ---- public "find yourself" search (no account) -----------------------------
+
+export type PublicMatch = { photo_id: string; url: string; score: number; confidence_band: string };
+export type PublicSearch = {
+  status: string;
+  threshold_applied: number;
+  matches: PublicMatch[];
+  limitations: string[];
+  notice: string;
+};
+
+export async function publicSearch(file: File, consent: boolean): Promise<PublicSearch> {
+  const fd = new FormData();
+  fd.append("file", file);
+  fd.append("consent", String(consent));
+  const r = await fetch("/api/public/search", { method: "POST", body: fd, cache: "no-store" });
+  if (!r.ok) {
+    let msg = r.statusText;
+    try {
+      const body = await r.json();
+      msg = typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail ?? body);
+    } catch {
+      /* not json */
+    }
+    throw new Error(msg);
+  }
+  return r.json();
+}
 export const getPolicy = () => json<Policy>("/policy");
 export const getHealth = () => json<Health>("/health");
 
