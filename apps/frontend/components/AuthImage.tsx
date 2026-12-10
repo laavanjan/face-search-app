@@ -6,6 +6,8 @@ import { Icon } from "@/components/ui";
 import { caseQueryImageUrl, photoObjectUrl } from "@/lib/api";
 
 type Props = {
+  /** A ready-to-load address (public results use short-lived signed links). */
+  url?: string;
   photoId?: string;
   caseId?: string;
   alt: string;
@@ -16,12 +18,16 @@ type Props = {
 
 /** Photos are behind auth, so plain <img src> cannot load them: fetch with the
  * bearer token and render a short-lived object URL instead. */
-export default function AuthImage({ photoId, caseId, alt, className, enlarge }: Props) {
+export default function AuthImage({ url: direct, photoId, caseId, alt, className, enlarge }: Props) {
   const [src, setSrc] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
+    if (direct) {
+      setSrc(direct);
+      return;
+    }
     let url: string | null = null;
     let alive = true;
     const p = caseId ? caseQueryImageUrl(caseId) : photoObjectUrl(photoId!);
@@ -34,7 +40,7 @@ export default function AuthImage({ photoId, caseId, alt, className, enlarge }: 
       alive = false;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [photoId, caseId]);
+  }, [direct, photoId, caseId]);
 
   // Esc closes the viewer.
   useEffect(() => {
