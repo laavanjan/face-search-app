@@ -1,10 +1,9 @@
 name: Deploy
 
-# Deploys main to the AWS EC2 host after CI passes. Setup: infra/deploy/README.md.
+# Deploys main to the AWS EC2 host on every push to main (this is the only workflow that runs
+# on a push; CI and Security are manual, see their headers). Setup: infra/deploy/README.md.
 on:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
+  push:
     branches: [main]
   workflow_dispatch:
 
@@ -22,7 +21,6 @@ env:
 
 jobs:
   deploy:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     # The "production" environment lets you require a manual approval before each deploy
     # (Settings -> Environments). The AWS role trusts only this environment.
@@ -30,7 +28,7 @@ jobs:
     steps:
       - name: Resolve commit
         id: ref
-        run: echo "sha=${{ github.event.workflow_run.head_sha || github.sha }}" >> "$GITHUB_OUTPUT"
+        run: echo "sha=${{ github.sha }}" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v4
         with:

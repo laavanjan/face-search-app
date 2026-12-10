@@ -1,11 +1,10 @@
 name: CI
 
+# Manual only: run from Actions -> CI -> Run workflow. It no longer runs on push or pull
+# request (only Deploy does). The PR-only jobs (change-record, codeowner-approval) are
+# skipped when run by hand.
 on:
-  pull_request:
-  pull_request_review:
-    types: [submitted, dismissed]
-  push:
-    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
