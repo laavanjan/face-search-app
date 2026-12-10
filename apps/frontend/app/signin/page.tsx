@@ -4,10 +4,11 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Alert, Icon, Spinner } from "@/components/ui";
-import { setAccessKey, whoami } from "@/lib/api";
+import { login, setAccessKey } from "@/lib/api";
 
 export default function SignInPage() {
-  const [key, setKey] = useState("");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const router = useRouter();
@@ -16,13 +17,11 @@ export default function SignInPage() {
     e.preventDefault();
     setErr(null);
     setBusy(true);
-    setAccessKey(key.trim());
     try {
-      const me = await whoami();
-      router.push("/");
-    } catch {
-      setAccessKey(null);
-      setErr("That access key was not accepted.");
+      setAccessKey(await login(username.trim(), password));
+      router.push("/upload");
+    } catch (e: any) {
+      setErr(e.message ?? "Could not sign in.");
     } finally {
       setBusy(false);
     }
@@ -34,34 +33,40 @@ export default function SignInPage() {
         <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-accent/10 text-accent">
           <Icon name="lock" className="h-5 w-5" />
         </div>
-        <h1 className="text-2xl font-semibold tracking-tight text-fg">Sign in</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-fg">Admin sign in</h1>
         <p className="mb-6 mt-2 text-sm leading-relaxed text-muted">
-          Enter your access key (the token in <code className="font-mono">API_KEYS</code> in your backend
-          <code className="font-mono"> .env</code>). It is kept only for this browser tab.
+          Only the site admin needs to sign in, to add or remove photos. Visitors can{" "}
+          <Link href="/" className="link">find themselves</Link> without an account.
         </p>
         <form onSubmit={submit} className="space-y-4">
           <div>
-            <label htmlFor="access-key" className="label">Access key</label>
+            <label htmlFor="username" className="label">Username</label>
             <input
-              id="access-key"
+              id="username"
+              autoComplete="username"
+              className="input"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+            />
+          </div>
+          <div>
+            <label htmlFor="password" className="label">Password</label>
+            <input
+              id="password"
               type="password"
-              autoComplete="off"
-              className={`input font-mono ${err ? "input-error" : ""}`}
+              autoComplete="current-password"
+              className={`input ${err ? "input-error" : ""}`}
               aria-invalid={!!err}
-              value={key}
-              onChange={(e) => setKey(e.target.value)}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
             />
           </div>
           {err && <Alert tone="danger">{err}</Alert>}
-          <button className="btn w-full" disabled={!key.trim() || busy}>
+          <button className="btn w-full" disabled={!username.trim() || !password || busy}>
             {busy && <Spinner />}
             Sign in
           </button>
         </form>
-        <p className="mt-6 border-t border-line pt-4 text-xs text-subtle">
-          No account? You can still <Link href="/appeal" className="link">challenge a result</Link> or{" "}
-          <Link href="/accessibility#support" className="link">ask for help</Link>.
-        </p>
       </section>
     </div>
   );
