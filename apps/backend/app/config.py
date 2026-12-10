@@ -53,6 +53,24 @@ class Settings(BaseSettings):
     # Global per-client request cap (app/middleware.py). 0 disables.
     rate_limit_per_minute: int = 300
 
+    # --- Admin sign-in (username + password) ---
+    # The admin signs in at /signin and gets a short session. Empty hash = password
+    # sign-in is off. Create the hash with:  python -m app.services.passwords
+    admin_username: str = "admin"
+    admin_password_hash: str = ""
+    session_hours: float = 12
+
+    # --- Public "find yourself" search (no account) ---
+    # When true, anyone with the site address can upload ONE photo of themselves and
+    # see which library photos they appear in. Off by default. Rate limited per client,
+    # a higher similarity bar than the admin search, and the query photo is never stored.
+    public_search_enabled: bool = False
+    public_search_threshold: float = 0.5
+    public_search_per_10min: int = 8
+    public_search_per_day: int = 40
+    # Behind a reverse proxy (Caddy) the client address is the first X-Forwarded-For entry.
+    trust_proxy_headers: bool = False
+
     # Secret for audit pseudonyms (HMAC) and appeal-contact encryption.
     # Derived sub-keys are used for each purpose. Must be set in production.
     data_encryption_key: str = ""
