@@ -46,10 +46,11 @@ OWNER = {"Authorization": "Bearer owner-token"}
 
 @pytest.fixture(autouse=True)
 def _reset_rate_limits():
-    from app.services import carbon, ratelimit
+    from app.services import carbon, ratelimit, sessions
 
     ratelimit.reset_for_tests()
     carbon.reset_for_tests()
+    sessions.reset_for_tests()
 
 
 @pytest.fixture(scope="session")
