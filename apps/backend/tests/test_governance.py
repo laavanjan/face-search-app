@@ -365,6 +365,7 @@ PUBLIC_ROUTES = {
     ("GET", "/"), ("GET", "/health"), ("GET", "/policy"),
     ("POST", "/appeals"), ("GET", "/appeals/{appeal_id}"), ("POST", "/abuse-reports"),
     ("POST", "/support"), ("GET", "/transparency-report"),
+    ("POST", "/auth/login"), ("POST", "/public/search"), ("GET", "/public/photos/{photo_id}"),
 }
 
 
