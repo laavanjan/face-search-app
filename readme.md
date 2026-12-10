@@ -99,7 +99,9 @@ infra/
 
 The app runs **with zero AWS credentials** - S3 falls back to local disk, Rekognition is skipped, and Qdrant runs in-memory. Set env vars later to graduate any of those to their cloud counterpart.
 
-Every data endpoint needs an access key. It is a **single personal account**: one key (`API_KEYS=me:owner:<token>` in `apps/backend/.env`) that can upload, search, review and administer, with no separate roles. Generate your own token (`python -c "import secrets; print(secrets.token_urlsafe(24))"`), put it in `.env`, and sign in at http://localhost:3000/signin with it. The example config also turns the human review steps off so photos are searchable right after upload; set `REQUIRE_INDEX_REVIEW` / `REQUIRE_SEARCH_REVIEW` to `true` for a shared deployment.
+**Who can do what.** Visitors need no account: the home page lets anyone upload one photo of themselves and see which library photos they appear in (`PUBLIC_SEARCH_ENABLED=true`; rate limited, query photo not stored). The **admin** signs in at `/signin` with a username and password (`ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`) to add or delete photos. Make the hash with `python -m app.services.passwords` inside `apps/backend`. On the live server, `infra/deploy/set-admin-password.sh` does this for you.
+
+For local scripts there is also a **single personal API key**: one key (`API_KEYS=me:owner:<token>` in `apps/backend/.env`) that can upload, search, review and administer, with no separate roles. Generate your own token (`python -c "import secrets; print(secrets.token_urlsafe(24))"`), put it in `.env`, and sign in at http://localhost:3000/signin with it. The example config also turns the human review steps off so photos are searchable right after upload; set `REQUIRE_INDEX_REVIEW` / `REQUIRE_SEARCH_REVIEW` to `true` for a shared deployment.
 
 ### Backend
 
