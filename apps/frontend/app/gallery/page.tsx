@@ -58,7 +58,7 @@ export default function LibraryPage() {
       )}
       {items && items.length === 0 && (
         <EmptyState icon="image" title="No photos yet">
-          <Link href="/" className="link">Add some photos</Link> to get started.
+          <Link href="/upload" className="link">Add some photos</Link> to get started.
         </EmptyState>
       )}
       {items && items.length > 0 && (
