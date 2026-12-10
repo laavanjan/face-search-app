@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Icon, type IconName } from "@/components/ui";
-import { getPolicy, setAccessKey } from "@/lib/api";
+import { getPolicy, logout } from "@/lib/api";
 import { useT } from "@/lib/i18n";
 import { useSession } from "@/lib/session";
 
@@ -14,10 +14,11 @@ type NavItem = { href: string; key: string; icon: IconName; perm?: string; revie
 // (REQUIRE_INDEX_REVIEW / REQUIRE_SEARCH_REVIEW). Appeal and Admin pages still work at
 // /appeal and /admin but are not in the menu.
 const NAV: NavItem[] = [
-  { href: "/", key: "nav.index", icon: "upload", perm: "photos:write" },
-  { href: "/search", key: "nav.search", icon: "search", perm: "photos:search" },
+  { href: "/upload", key: "nav.index", icon: "upload", perm: "photos:write" },
+  { href: "/", key: "nav.search", icon: "search" },
   { href: "/gallery", key: "nav.gallery", icon: "image", perm: "photos:read" },
   { href: "/review", key: "nav.review", icon: "shield", perm: "review:decide", reviewOnly: true },
+  { href: "/admin", key: "nav.admin", icon: "sliders", perm: "system:control" },
 ];
 
 export default function SiteHeader() {
@@ -60,7 +61,7 @@ export default function SiteHeader() {
                 </span>
                 <button
                   className="btn-ghost !px-3"
-                  onClick={() => setAccessKey(null)}
+                  onClick={() => logout()}
                   aria-label={`${t("nav.signout")} (${me.name})`}
                 >
                   <Icon name="logout" />
