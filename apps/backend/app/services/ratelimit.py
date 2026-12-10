@@ -24,6 +24,13 @@ _hits: dict[tuple[str, str], deque] = defaultdict(deque)
 
 
 def client_key(request: Request) -> str:
+    from app.config import get_settings
+
+    if get_settings().trust_proxy_headers:
+        # Caddy overwrites any X-Forwarded-For sent by the client, so the first entry is real.
+        fwd = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+        if fwd:
+            return fwd
     return request.client.host if request.client else "unknown"
 
 
