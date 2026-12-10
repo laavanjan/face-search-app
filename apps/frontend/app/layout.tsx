@@ -6,7 +6,7 @@ import { AiNotice, SiteFooter, SkipLink } from "@/components/SiteChrome";
 export const metadata: Metadata = {
   title: "Face Search",
   description:
-    "AI facial-recognition search over a private, consented photo collection. Results are reviewed by a human before release.",
+    "Upload a photo of yourself and find the photos you appear in. AI face matching over a private photo collection; matches can be wrong.",
 };
 
 // Works on phones and tablets; pinch-zoom stays enabled for low-vision users.
