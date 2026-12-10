@@ -132,7 +132,8 @@ def test_no_pre_ticked_consent_in_ui():
         assert "defaultChecked" not in src, f
         assert not re.search(r"checked=\{true\}", src), f
         assert not re.search(r"useState\(true\)", src), f"{f}: state that could pre-tick a box"
-    assert 'useState<"" | "self" | "consenting_person">("")' in (FRONTEND / "app/search/page.tsx").read_text(encoding="utf-8")
+    # The public search page starts with its confirmation unticked.
+    assert "useState(false)" in (FRONTEND / "app/page.tsx").read_text(encoding="utf-8")
 
 
 def test_every_language_has_every_string():
