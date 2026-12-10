@@ -68,6 +68,7 @@ def policy() -> dict:
     return {
         "legal_basis": s.data_processing_legal_basis,
         "consent_required": s.data_processing_legal_basis == "consent",
+        "public_search_enabled": s.public_search_enabled,
         "privacy_notice_url": s.privacy_notice_url,
         "privacy_notice_version": s.privacy_notice_version,
         "retention_days": {
