@@ -35,7 +35,7 @@ IAM -> Roles -> Create role -> AWS service **EC2**. Attach `AmazonSSMManagedInst
 EC2 -> select the instance -> Connect -> **Session Manager**. Then:
 ```bash
 sudo -i
-curl -fsSL https://raw.githubusercontent.com/laavanjan/face-search-app/main/deploy/bootstrap-ec2.sh -o bootstrap-ec2.sh
+curl -fsSL https://raw.githubusercontent.com/laavanjan/face-search-app/main/infra/deploy/bootstrap-ec2.sh -o bootstrap-ec2.sh
 bash bootstrap-ec2.sh
 ```
 (For a private repo, paste the script contents instead.) It prints your HTTPS address, for example

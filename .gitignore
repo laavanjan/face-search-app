@@ -53,3 +53,6 @@ logs/
 # --- Runtime data (face photos, vectors, governance DB) - never commit ---
 data/
 apps/backend/data/
+
+# Claude Code local settings
+.claude/

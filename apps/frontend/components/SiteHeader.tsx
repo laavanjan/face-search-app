@@ -18,7 +18,6 @@ const NAV: NavItem[] = [
   { href: "/search", key: "nav.search", icon: "search", perm: "photos:search" },
   { href: "/gallery", key: "nav.gallery", icon: "image", perm: "photos:read" },
   { href: "/review", key: "nav.review", icon: "shield", perm: "review:decide", reviewOnly: true },
-  { href: "/privacy", key: "nav.privacy", icon: "lock" },
 ];
 
 export default function SiteHeader() {
@@ -43,7 +42,7 @@ export default function SiteHeader() {
           </span>
           <span className="leading-tight">
             <span className="block font-semibold tracking-tight text-fg">Face Search</span>
-            <span className="hidden text-xs text-subtle sm:block">InsightFace + Qdrant · local-first</span>
+            <span className="hidden text-xs text-subtle sm:block">Find yourself in your photos</span>
           </span>
         </Link>
         <div className="ml-auto flex items-center gap-2">

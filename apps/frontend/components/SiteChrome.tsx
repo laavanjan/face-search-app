@@ -18,13 +18,11 @@ export function SkipLink() {
 export function AiNotice() {
   const { t } = useT();
   return (
-    <div role="note" className="mb-8 flex items-start gap-3 rounded-xl border border-warning/30 bg-warning/5 px-4 py-3 text-sm">
-      <span className="badge badge-warning mt-px">AI</span>
-      <p className="leading-relaxed text-muted">
-        <strong className="font-semibold text-fg">{t("banner.title")}</strong> {t("banner.body")}{" "}
+    <div role="note" className="mb-5 flex items-center gap-2 text-xs text-muted">
+      <span className="badge badge-warning">AI</span>
+      <p>
+        {t("banner.body")}{" "}
         <Link href="/privacy" className="link">{t("banner.privacy")}</Link>
-        <span aria-hidden className="mx-1.5 text-subtle">·</span>
-        <Link href="/appeal" className="link">{t("banner.challenge")}</Link>
       </p>
     </div>
   );
@@ -35,9 +33,10 @@ export function SiteFooter() {
   return (
     <footer className="mt-16 border-t border-line">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <span>{t("footer.free")}</span>
+        <span>Face Search</span>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2">
           {[
+            ["/privacy", t("banner.privacy")],
             ["/accessibility", t("footer.accessibility")],
             ["/transparency", t("footer.transparency")],
             ["/appeal", t("nav.appeal")],
