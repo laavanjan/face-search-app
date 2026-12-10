@@ -34,6 +34,9 @@ PUBLIC_ROUTES: tuple[tuple[str, re.Pattern], ...] = tuple(
         ("GET", r"^/appeals/[0-9a-f]{32}$"),          # needs X-Appeal-Token (checked in route)
         ("POST", r"^/abuse-reports$"),                # misuse reporting, rate-limited
         ("POST", r"^/support$"),                      # accessible support / human alternative
+        ("POST", r"^/auth/login$"),                   # admin password sign-in (lockout on failures)
+        ("POST", r"^/public/search$"),                # "find yourself" (PUBLIC_SEARCH_ENABLED, rate limited)
+        ("GET", r"^/public/photos/[0-9a-f]{32}\.(jpg|jpeg|png|webp)$"),  # signed, short-lived links
         ("GET", r"^/transparency-report$"),           # public aggregate disclosure
     ]
 )
