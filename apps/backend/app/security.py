@@ -125,7 +125,9 @@ def optional_principal(request: Request) -> Principal | None:
     for e in _entries():
         if e.matches(token):
             return e.principal
-    return None
+    from app.services import sessions
+
+    return sessions.lookup(token)  # a password sign-in session
 
 
 def current_principal(request: Request) -> Principal:
