@@ -1,149 +1,131 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import ConsentCheck from "@/components/ConsentCheck";
-import Dropzone, { MAX_BATCH } from "@/components/Dropzone";
-import { Icon, PageHeader, Spinner } from "@/components/ui";
-import { uploadPhoto, type UploadResponse } from "@/lib/api";
+import AppealForm from "@/components/AppealForm";
+import AuthImage from "@/components/AuthImage";
+import Dropzone from "@/components/Dropzone";
+import { Alert, EmptyState, Icon, PageHeader, Spinner } from "@/components/ui";
+import { getPolicy, publicSearch, type PublicSearch } from "@/lib/api";
+import { LIMITATIONS } from "@/lib/limitations";
 import { useT } from "@/lib/i18n";
-import { useSession } from "@/lib/session";
 
-type BatchItem = {
-  name: string;
-  state: "waiting" | "uploading" | "done" | "error";
-  result?: UploadResponse;
-  error?: string;
-};
-
-/** Step 1 of 2: put photos in the library. */
-export default function AddPhotosPage() {
-  const { ready, can } = useSession();
+/** Home: anyone can upload a photo of themselves and see which photos they are in. */
+export default function FindYourselfPage() {
   const { t } = useT();
+  // Never pre-ticked: the visitor confirms the photo is of themselves (ACC-07).
+  const [isMe, setIsMe] = useState(false);
+  const [enabled, setEnabled] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
-  const [consent, setConsent] = useState(false);
-  // Off unless ticked: age is never guessed from faces (ACC-05).
-  const [minors, setMinors] = useState(false);
-  const [guardian, setGuardian] = useState(false);
-  const [items, setItems] = useState<BatchItem[]>([]);
+  const [res, setRes] = useState<PublicSearch | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [reportFor, setReportFor] = useState<string | null>(null);
 
-  const ok = consent && (!minors || guardian);
-  const finished = items.length > 0 && items.every((i) => i.state === "done" || i.state === "error");
-  const added = items.filter((i) => i.state === "done").length;
-  const failed = items.filter((i) => i.state === "error").length;
-  const waitingForApproval = items.some((i) => i.result?.review_status === "pending");
+  useEffect(() => {
+    getPolicy()
+      .then((p) => setEnabled(!!p.public_search_enabled))
+      .catch(() => setEnabled(true));
+  }, []);
 
-  // Photos go up one at a time with the same answers for the whole batch.
-  async function handleMany(files: File[]) {
+  async function run(f: File) {
+    if (!isMe) return;
     setBusy(true);
-    setItems(files.map((f) => ({ name: f.name, state: "waiting" as const })));
-    const patch = (i: number, p: Partial<BatchItem>) =>
-      setItems((cur) => cur.map((it, j) => (j === i ? { ...it, ...p } : it)));
-    for (let i = 0; i < files.length; i++) {
-      patch(i, { state: "uploading" });
-      try {
-        const r = await uploadPhoto(files[i], consent, { present: minors, guardianConsent: guardian });
-        patch(i, { state: "done", result: r });
-      } catch (e: any) {
-        patch(i, { state: "error", error: e.message ?? "upload failed" });
-      }
+    setErr(null);
+    setRes(null);
+    try {
+      setRes(await publicSearch(f, true));
+    } catch (e: any) {
+      setErr(e.message ?? "search failed");
+    } finally {
+      setBusy(false);
     }
-    setBusy(false);
   }
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <PageHeader title={t("index.title")} description={t("index.lead")} />
+    <div className="mx-auto max-w-3xl space-y-6">
+      <PageHeader title={t("search.title")} description={t("search.lead")} />
 
       <section className="card space-y-5 p-5 sm:p-6">
-        {ready && !can("photos:write") ? (
-          <div className="flex flex-col items-center py-8 text-center">
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-sunken text-subtle">
-              <Icon name="lock" className="h-5 w-5" />
-            </div>
-            <p className="text-muted">{t("index.signin")}</p>
-            <Link href="/signin" className="btn mt-4">{t("nav.signin")}</Link>
-          </div>
+        {enabled === false ? (
+          <Alert tone="info" title="Search is not open yet">
+            The owner has not switched on public search. Please check back later.
+          </Alert>
         ) : (
           <>
-            <div className="space-y-3">
-              <ConsentCheck purpose="index" checked={consent} onChange={setConsent} />
-              <label className="choice">
-                <input type="checkbox" className="mt-0.5" checked={minors} onChange={(e) => setMinors(e.target.checked)} />
-                <span className="leading-relaxed">{t("minors.question")}</span>
-              </label>
-              {minors && (
-                <label className="choice ml-6">
-                  <input type="checkbox" className="mt-0.5" checked={guardian} onChange={(e) => setGuardian(e.target.checked)} />
-                  <span className="leading-relaxed">{t("minors.guardian")}</span>
-                </label>
-              )}
-            </div>
+            <label className="choice">
+              <input type="checkbox" className="mt-0.5" checked={isMe} onChange={(e) => setIsMe(e.target.checked)} />
+              <span className="leading-snug">
+                <span className="block font-medium text-fg">{t("consent.search")}</span>
+                <span className="block text-xs text-muted">
+                  Your photo is used for this search only and is not saved.{" "}
+                  <Link href="/privacy" className="link">{t("consent.link")}</Link>.
+                </span>
+              </span>
+            </label>
 
             <Dropzone
-              onFiles={handleMany}
-              disabled={busy || !ok}
-              locked={!ok}
-              hint={`JPG, PNG or WebP. Up to ${MAX_BATCH} photos at a time.`}
+              onFile={run}
+              disabled={busy || !isMe}
+              locked={!isMe}
+              label="Choose a clear photo of your face"
+              hint="Only you in the photo, facing the camera, good light. JPG, PNG or WebP."
             />
-
-            {busy && (
-              <div role="status" className="flex items-center gap-2 text-sm text-muted">
-                <Spinner /> {t("index.busy")} ({items.filter((i) => i.state === "done" || i.state === "error").length} of {items.length})
-              </div>
-            )}
-
-            {items.length > 0 && (
-              <ul className="divide-y divide-line rounded-xl border border-line text-sm" aria-label="Upload results">
-                {items.map((it, i) => (
-                  <li key={`${it.name}-${i}`} className="flex items-center justify-between gap-3 px-3 py-2">
-                    <span className="min-w-0 truncate text-fg">{it.name}</span>
-                    <span className="shrink-0 text-xs">
-                      {it.state === "waiting" && <span className="text-subtle">Waiting</span>}
-                      {it.state === "uploading" && <span className="text-subtle">Uploading…</span>}
-                      {it.state === "done" && (
-                        <span className="inline-flex items-center gap-1 text-success">
-                          <Icon name="check" className="h-3.5 w-3.5" />
-                          {it.result!.faces.length === 1 ? "1 face" : `${it.result!.faces.length} faces`}
-                        </span>
-                      )}
-                      {it.state === "error" && (
-                        <span className="text-danger" title={it.error}>
-                          {/no face/i.test(it.error ?? "") ? "No face found" : "Couldn't add"}
-                        </span>
-                      )}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-
-            {finished && (
-              <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-accent/5 p-4">
-                <p className="text-sm text-fg">
-                  <strong>{added}</strong> photo{added === 1 ? "" : "s"} added
-                  {failed > 0 && <> · {failed} couldn&apos;t be used</>}.
-                  {waitingForApproval && (
-                    <> They can be searched once approved on the <Link href="/review" className="link">Review</Link> page.</>
-                  )}
-                </p>
-                {added > 0 && (
-                  <Link href="/search" className="btn">
-                    Find photos of me <Icon name="arrowRight" />
-                  </Link>
-                )}
-              </div>
-            )}
           </>
         )}
+        {busy && (
+          <div role="status" className="flex items-center gap-2 text-sm text-muted">
+            <Spinner /> Searching…
+          </div>
+        )}
+        {err && <Alert tone="danger">{err}</Alert>}
       </section>
 
-      <p className="mt-4 flex items-start gap-2 text-xs text-subtle">
-        <Icon name="shield" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-        <span>
-          {t("index.scope")} <Link href="/privacy" className="link">{t("consent.link")}</Link>.
-        </span>
-      </p>
+      {res && (
+        <section className="space-y-4" aria-label="Results">
+          {res.matches.length === 0 ? (
+            <EmptyState icon="search" title="No photos found">
+              We couldn&apos;t find you in these photos. Try a clearer photo of your face, taken straight on.
+            </EmptyState>
+          ) : (
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="text-xl font-semibold tracking-tight text-fg">
+                You appear in {res.matches.length} photo{res.matches.length === 1 ? "" : "s"}
+              </h2>
+              <p className="text-xs text-muted">Matches can be wrong, so check each one yourself.</p>
+            </div>
+          )}
+
+          {res.matches.length > 0 && (
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+              {res.matches.map((m) => (
+                <div key={m.photo_id} className="card overflow-hidden">
+                  <AuthImage enlarge url={`/api${m.url}`} alt="a photo you may appear in" className="aspect-square w-full object-cover" />
+                  <div className="space-y-1 p-3 text-xs">
+                    <div className="font-medium text-fg">{Math.round(m.score * 100)}% similar</div>
+                    <button
+                      className="inline-flex min-h-[32px] items-center gap-1.5 text-muted underline-offset-2 hover:text-danger hover:underline"
+                      aria-expanded={reportFor === m.photo_id}
+                      onClick={() => setReportFor(reportFor === m.photo_id ? null : m.photo_id)}
+                    >
+                      <Icon name="flag" className="h-3.5 w-3.5" /> Wrong match, or remove this photo
+                    </button>
+                    {reportFor === m.photo_id && <AppealForm compact photoId={m.photo_id} />}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <details className="rounded-xl bg-sunken px-4 py-3 text-xs text-muted">
+            <summary className="cursor-pointer font-medium text-fg">How reliable is this?</summary>
+            <ul className="mt-2 list-disc space-y-0.5 pl-5">
+              {(res.limitations?.length ? res.limitations : LIMITATIONS).map((l) => (
+                <li key={l}>{l}</li>
+              ))}
+            </ul>
+          </details>
+        </section>
+      )}
     </div>
   );
 }
