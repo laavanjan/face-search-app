@@ -23,6 +23,7 @@ PUBLIC_ROUTES: tuple[tuple[str, re.Pattern], ...] = tuple(
         ("POST", r"^/auth/login$"),                                       # lockout on failures
         ("POST", r"^/public/search$"),                                    # rate limited
         ("GET", r"^/public/photos/[0-9a-f]{32}\.(jpg|jpeg|png|webp)$"),   # signed, short-lived links
+        ("GET", r"^/public/library$"),                                    # read-only library view
         ("GET", r"^/public/demo(/sample-[0-9]{1,2})?$"),                  # bundled demo photos
         ("POST", r"^/public/demo/sample-[0-9]{1,2}/search$"),             # rate limited
     ]

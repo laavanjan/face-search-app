@@ -1,6 +1,6 @@
-"""Search, open to everyone: upload a photo (or pick a demo one) and get the library
-photos that face appears in. The query photo is never stored. Result photos are served
-through short-lived signed links. Rate limited per client.
+"""Open to everyone: search by face (upload a photo or pick a demo one) and browse the
+library read-only. The query photo is never stored. Photos are served through short-lived
+signed links. Searching is rate limited per client. Changing the library needs the admin.
 
 Demo samples are the files in app/demo_samples/*.jpg; delete them to turn the demo off.
 """
@@ -42,6 +42,17 @@ async def public_search(request: Request, file: UploadFile = File(...)):
     _enabled()
     _throttle(request)
     return _find(await read_image(file))
+
+
+@router.get("/public/library")
+def public_library(limit: int = Query(200, ge=1, le=500)):
+    """Every photo in the library, newest first. Read-only."""
+    _enabled()
+    items = [
+        {"photo_id": g["photo_id"], "url": _link(g["photo_id"]), "indexed_at": g["indexed_at"], "face_count": len(g["faces"])}
+        for g in vector_store.photos(limit=limit)
+    ]
+    return {"count": len(items), "items": items}
 
 
 @router.get("/public/demo")
