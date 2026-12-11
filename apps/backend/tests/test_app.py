@@ -56,11 +56,23 @@ def test_search_with_several_faces_uses_the_largest(client):
     assert [m["photo_id"] for m in r.json()["matches"]] == [pid]
 
 
-def test_delete_removes_photo_from_search_and_gallery(client):
+def test_library_is_visible_to_everyone_but_only_the_admin_can_change_it(client):
+    pid = _upload(client, 9)
+    items = client.get("/public/library").json()["items"]  # no sign-in
+    assert pid in [i["photo_id"] for i in items]
+    mine = next(i for i in items if i["photo_id"] == pid)
+    assert client.get(mine["url"]).status_code == 200
+    assert set(mine) == {"photo_id", "url", "indexed_at", "face_count"}  # no embeddings or scores
+    assert client.delete(f"/photos/{pid}").status_code == 401
+    assert client.post("/upload", files={"file": ("p", synthetic_png(), "image/png")}).status_code == 401
+
+
+def test_delete_removes_photo_from_search_and_library(client):
     pid = _upload(client, 4)
-    assert pid in [i["photo_id"] for i in client.get("/gallery", headers=OWNER).json()["items"]]
+    assert pid in [i["photo_id"] for i in client.get("/public/library").json()["items"]]
     assert client.delete(f"/photos/{pid}", headers=OWNER).status_code == 200
     assert _search(client, [synthetic_face(4)]).json()["matches"] == []
+    assert pid not in [i["photo_id"] for i in client.get("/public/library").json()["items"]]
     assert client.get(f"/photos/{pid}", headers=OWNER).status_code == 404
     assert client.delete(f"/photos/{pid}", headers=OWNER).status_code == 404
 
@@ -102,6 +114,7 @@ def test_search_can_be_switched_off(client, monkeypatch):
     monkeypatch.setattr(get_settings(), "public_search_enabled", False)
     assert _search(client, [synthetic_face(7)]).status_code == 404
     assert client.get("/public/demo").status_code == 404
+    assert client.get("/public/library").status_code == 404
 
 
 def test_search_is_rate_limited(client, monkeypatch):
@@ -115,7 +128,7 @@ def test_search_is_rate_limited(client, monkeypatch):
 
 def test_everything_but_search_needs_the_admin(client):
     public = {"/", "/health", "/auth/login", "/public/search", "/public/photos/{photo_id}",
-              "/public/demo", "/public/demo/{sample_id}", "/public/demo/{sample_id}/search"}
+              "/public/demo", "/public/demo/{sample_id}", "/public/demo/{sample_id}/search", "/public/library"}
     checked = 0
     for route in app.routes:
         path = getattr(route, "path", "")
@@ -125,13 +138,13 @@ def test_everything_but_search_needs_the_admin(client):
             r = client.request(method, path.replace("{photo_id}", "a" * 32 + ".jpg"))
             assert r.status_code == 401, (method, path)
             checked += 1
-    assert checked >= 6
+    assert checked >= 5
 
 
 def test_password_sign_in_and_out(client, admin_login):
     r = client.post("/auth/login", json={"username": "admin", "password": PASSWORD})
     auth = {"Authorization": f"Bearer {r.json()['token']}"}
-    assert client.get("/gallery", headers=auth).status_code == 200
+    assert client.get("/auth/me", headers=auth).status_code == 200
     assert client.post("/auth/logout", headers=auth).status_code == 200
     assert client.get("/auth/me", headers=auth).status_code == 401
 
