@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import Response
 
 from app.routes.common import PhotoId
@@ -27,18 +27,3 @@ def delete_photo(photo_id: PhotoId):
     if not vectors and not removed:
         raise HTTPException(404, "Photo not found")
     return {"photo_id": photo_id, "vectors_deleted": vectors, "file_deleted": removed}
-
-
-@router.get("/gallery")
-def gallery(limit: int = Query(100, ge=1, le=500)):
-    items = [
-        {
-            "photo_id": g["photo_id"],
-            "url": storage.public_url(g["photo_id"]),
-            "indexed_at": g["indexed_at"],
-            "face_count": len(g["faces"]),
-            "quality": max((f["quality"] or 0) for f in g["faces"]),
-        }
-        for g in vector_store.photos(limit=limit)
-    ]
-    return {"count": len(items), "items": items}
