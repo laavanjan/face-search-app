@@ -1,15 +1,15 @@
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import SiteHeader from "@/components/SiteHeader";
-import { AiNotice, SiteFooter, SkipLink } from "@/components/SiteChrome";
+import { SkipLink } from "@/components/SiteChrome";
 
 export const metadata: Metadata = {
   title: "Face Search",
   description:
-    "Upload a photo of yourself and find the photos you appear in. AI face matching over a private photo collection; matches can be wrong.",
+    "Upload a photo of yourself and find the photos you appear in. AI face matching; matches can be wrong.",
 };
 
-// Works on phones and tablets; pinch-zoom stays enabled for low-vision users.
+// Works on phones and tablets; pinch-zoom stays enabled.
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
@@ -25,13 +25,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="flex min-h-screen flex-col font-sans antialiased">
         <SkipLink />
         <SiteHeader />
-        <div className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 sm:px-6 sm:pt-8">
-          <AiNotice />
+        <div className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 pt-6 sm:px-6 sm:pt-8">
           <main id="main" tabIndex={-1} className="focus:outline-none">
             {children}
           </main>
         </div>
-        <SiteFooter />
       </body>
     </html>
   );

@@ -1,44 +1,48 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import AppealForm from "@/components/AppealForm";
 import AuthImage from "@/components/AuthImage";
 import Dropzone from "@/components/Dropzone";
-import { Alert, EmptyState, Icon, PageHeader, Spinner } from "@/components/ui";
-import { getPolicy, publicSearch, type PublicSearch } from "@/lib/api";
-import { LIMITATIONS } from "@/lib/limitations";
+import { Alert, EmptyState, PageHeader, Spinner } from "@/components/ui";
+import { demoSearch, getDemoSamples, getHealth, publicSearch, type PublicSearch } from "@/lib/api";
 import { useT } from "@/lib/i18n";
 
-/** Home: anyone can upload a photo of themselves and see which photos they are in. */
+/** Home: anyone can upload a face photo and see which library photos it appears in. */
 export default function FindYourselfPage() {
   const { t } = useT();
-  // Never pre-ticked: the visitor confirms the photo is of themselves (ACC-07).
-  const [isMe, setIsMe] = useState(false);
   const [enabled, setEnabled] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const [res, setRes] = useState<PublicSearch | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const [reportFor, setReportFor] = useState<string | null>(null);
+  const [samples, setSamples] = useState<string[]>([]);
+  // The sample behind the current results, or null when the visitor's own photo was used.
+  const [sample, setSample] = useState<string | null>(null);
 
   useEffect(() => {
-    getPolicy()
-      .then((p) => setEnabled(!!p.public_search_enabled))
+    getHealth()
+      .then((h) => setEnabled(h.public_search_enabled))
       .catch(() => setEnabled(true));
+    getDemoSamples()
+      .then((d) => setSamples(d.samples))
+      .catch(() => setSamples([]));
   }, []);
 
-  async function run(f: File) {
-    if (!isMe) return;
+  async function search(id: string | null, request: () => Promise<PublicSearch>) {
+    setSample(id);
     setBusy(true);
     setErr(null);
     setRes(null);
     try {
-      setRes(await publicSearch(f, true));
+      setRes(await request());
     } catch (e: any) {
       setErr(e.message ?? "search failed");
     } finally {
       setBusy(false);
     }
+  }
+
+  function run(f: File) {
+    search(null, () => publicSearch(f));
   }
 
   return (
@@ -52,24 +56,34 @@ export default function FindYourselfPage() {
           </Alert>
         ) : (
           <>
-            <label className="choice">
-              <input type="checkbox" className="mt-0.5" checked={isMe} onChange={(e) => setIsMe(e.target.checked)} />
-              <span className="leading-snug">
-                <span className="block font-medium text-fg">{t("consent.search")}</span>
-                <span className="block text-xs text-muted">
-                  Your photo is used for this search only and is not saved.{" "}
-                  <Link href="/privacy" className="link">{t("consent.link")}</Link>.
-                </span>
-              </span>
-            </label>
-
             <Dropzone
               onFile={run}
-              disabled={busy || !isMe}
-              locked={!isMe}
+              disabled={busy}
               label="Choose a clear photo of your face"
-              hint="Only you in the photo, facing the camera, good light. JPG, PNG or WebP."
+              hint="Facing the camera, good light. The photo is not saved. JPG, PNG or WebP."
             />
+
+            {samples.length > 0 && (
+              <div className="space-y-2">
+                <h2 className="text-sm font-medium text-fg">Or try a demo photo</h2>
+                <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+                  {samples.map((id, i) => (
+                    <button
+                      key={id}
+                      type="button"
+                      disabled={busy}
+                      aria-pressed={sample === id}
+                      aria-label={`Search with demo photo ${i + 1}`}
+                      className={`overflow-hidden rounded-lg border disabled:opacity-60 ${sample === id ? "border-accent ring-2 ring-accent" : "border-line"}`}
+                      onClick={() => search(id, () => demoSearch(id))}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={`/api/public/demo/${id}`} alt="" className="aspect-square w-full object-cover object-top" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </>
         )}
         {busy && (
@@ -84,12 +98,14 @@ export default function FindYourselfPage() {
         <section className="space-y-4" aria-label="Results">
           {res.matches.length === 0 ? (
             <EmptyState icon="search" title="No photos found">
-              We couldn&apos;t find you in these photos. Try a clearer photo of your face, taken straight on.
+              {sample
+                ? "No photo in the library matches this demo photo. Try another one."
+                : "We couldn\u2019t find you in these photos. Try a clearer photo of your face, taken straight on."}
             </EmptyState>
           ) : (
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="text-xl font-semibold tracking-tight text-fg">
-                You appear in {res.matches.length} photo{res.matches.length === 1 ? "" : "s"}
+                {sample ? "The demo person appears in" : "You appear in"} {res.matches.length} photo{res.matches.length === 1 ? "" : "s"}
               </h2>
               <p className="text-xs text-muted">Matches can be wrong, so check each one yourself.</p>
             </div>
@@ -99,31 +115,12 @@ export default function FindYourselfPage() {
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
               {res.matches.map((m) => (
                 <div key={m.photo_id} className="card overflow-hidden">
-                  <AuthImage enlarge url={`/api${m.url}`} alt="a photo you may appear in" className="aspect-square w-full object-cover" />
-                  <div className="space-y-1 p-3 text-xs">
-                    <div className="font-medium text-fg">{Math.round(m.score * 100)}% similar</div>
-                    <button
-                      className="inline-flex min-h-[32px] items-center gap-1.5 text-muted underline-offset-2 hover:text-danger hover:underline"
-                      aria-expanded={reportFor === m.photo_id}
-                      onClick={() => setReportFor(reportFor === m.photo_id ? null : m.photo_id)}
-                    >
-                      <Icon name="flag" className="h-3.5 w-3.5" /> Wrong match, or remove this photo
-                    </button>
-                    {reportFor === m.photo_id && <AppealForm compact photoId={m.photo_id} />}
-                  </div>
+                  <AuthImage enlarge url={`/api${m.url}`} alt={sample ? "a photo the demo person may appear in" : "a photo you may appear in"} className="aspect-square w-full object-cover" />
+                  <div className="p-3 text-xs font-medium text-fg">{Math.round(m.score * 100)}% similar</div>
                 </div>
               ))}
             </div>
           )}
-
-          <details className="rounded-xl bg-sunken px-4 py-3 text-xs text-muted">
-            <summary className="cursor-pointer font-medium text-fg">How reliable is this?</summary>
-            <ul className="mt-2 list-disc space-y-0.5 pl-5">
-              {(res.limitations?.length ? res.limitations : LIMITATIONS).map((l) => (
-                <li key={l}>{l}</li>
-              ))}
-            </ul>
-          </details>
         </section>
       )}
     </div>
