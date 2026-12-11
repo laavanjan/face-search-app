@@ -1,15 +1,6 @@
-"""HTTP middleware: deny-by-default authentication gate and global rate limit
-(SEC-01, SEC-04). Order in main.py, outermost first:
+"""Deny-by-default authentication gate and a global rate limit.
 
-  TraceMiddleware -> CORSMiddleware -> RateLimitMiddleware -> AuthGateMiddleware -> routes
-
-- AuthGateMiddleware refuses every request without a valid API key unless the
-  (method, path) is in PUBLIC_ROUTES. It runs before routing, so a route that
-  forgets its own dependency is still protected. Routes then check the specific
-  permission (security.require_permissions).
-- RateLimitMiddleware caps requests per client per minute (RATE_LIMIT_PER_MINUTE).
-  Narrower limits for failed logins and public appeals/abuse reports live in
-  services/ratelimit.py.
+Every request needs the admin unless its (method, path) is in PUBLIC_ROUTES.
 """
 from __future__ import annotations
 
@@ -28,16 +19,12 @@ PUBLIC_ROUTES: tuple[tuple[str, re.Pattern], ...] = tuple(
     for m, p in [
         ("GET", r"^/$"),
         ("GET", r"^/health$"),
-        ("GET", r"^/policy$"),
         ("GET", r"^/(docs|redoc|openapi\.json)$"),
-        ("POST", r"^/appeals$"),                      # recourse for people without accounts
-        ("GET", r"^/appeals/[0-9a-f]{32}$"),          # needs X-Appeal-Token (checked in route)
-        ("POST", r"^/abuse-reports$"),                # misuse reporting, rate-limited
-        ("POST", r"^/support$"),                      # accessible support / human alternative
-        ("POST", r"^/auth/login$"),                   # admin password sign-in (lockout on failures)
-        ("POST", r"^/public/search$"),                # "find yourself" (PUBLIC_SEARCH_ENABLED, rate limited)
-        ("GET", r"^/public/photos/[0-9a-f]{32}\.(jpg|jpeg|png|webp)$"),  # signed, short-lived links
-        ("GET", r"^/transparency-report$"),           # public aggregate disclosure
+        ("POST", r"^/auth/login$"),                                       # lockout on failures
+        ("POST", r"^/public/search$"),                                    # rate limited
+        ("GET", r"^/public/photos/[0-9a-f]{32}\.(jpg|jpeg|png|webp)$"),   # signed, short-lived links
+        ("GET", r"^/public/demo(/sample-[0-9]{1,2})?$"),                  # bundled demo photos
+        ("POST", r"^/public/demo/sample-[0-9]{1,2}/search$"),             # rate limited
     ]
 )
 
