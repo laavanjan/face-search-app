@@ -4,6 +4,21 @@ Upload a photo of someone, get back every photo in your library that they appear
 
 A face-recognition photo search built to explore the tradeoff between managed cloud vision APIs and open-source computer-vision models - combining both where each is the better tool. A personal project.
 
+## What you can do
+
+| Page | Who | What it is for |
+|---|---|---|
+| Find yourself (`/`) | anyone | Upload a face photo, or click a demo photo, and see the matching photos |
+| About (`/about`) | anyone | What the project is, in plain English |
+| Add photos (`/upload`) | admin | Add photos to the library |
+| Library (`/gallery`) | admin | View and delete photos |
+
+The photo you search with is not saved. Matches can be wrong. Each visitor can search 8 times per 10 minutes and 40 times a day (`PUBLIC_SEARCH_PER_10MIN`, `PUBLIC_SEARCH_PER_DAY`).
+
+### Demo photos
+
+The home page offers the pictures in `apps/backend/app/demo_samples/` (`sample-1.jpg`, `sample-2.jpg`, ...) so visitors can try the search without their own photo. A demo search only finds something if the library has photos of the same person. Replace the files to change the demo, or delete them to hide it.
+
 ## How it works
 
 **Indexing** (admin)
@@ -51,7 +66,7 @@ apps/backend/
     demo_samples/        photos offered on the home page (delete them to hide the demo)
   tests/                 pytest, synthetic data, no model download
 apps/frontend/
-  app/                   / (search), /upload, /gallery, /signin
+  app/                   / (search), /about, /upload, /gallery, /signin
 infra/                   docker compose (local + production) and AWS deploy scripts
 scripts/upload_folder.py upload a whole folder
 ```
