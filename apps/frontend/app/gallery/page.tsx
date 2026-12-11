@@ -4,12 +4,12 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import AuthImage from "@/components/AuthImage";
 import { deletePhoto, getGallery, type GalleryItem } from "@/lib/api";
-import { Alert, EmptyState, Icon, PageHeader, StatusBadge } from "@/components/ui";
+import { Alert, EmptyState, Icon, PageHeader } from "@/components/ui";
 import { useSession } from "@/lib/session";
 
 /** Every photo that has been added, with a way to remove any of them. */
 export default function LibraryPage() {
-  const { ready, me, can } = useSession();
+  const { ready, me } = useSession();
   const [items, setItems] = useState<GalleryItem[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
@@ -26,7 +26,7 @@ export default function LibraryPage() {
   async function remove(photo_id: string) {
     if (!window.confirm("Delete this photo and its face data? This can't be undone.")) return;
     try {
-      await deletePhoto(photo_id, "Removed by the owner");
+      await deletePhoto(photo_id);
       load();
     } catch (e: any) {
       setErr(e.message ?? "delete failed");
@@ -37,12 +37,12 @@ export default function LibraryPage() {
     <div className="space-y-6">
       <PageHeader
         title="Your library"
-        description="Every photo you have added. Photos are removed automatically after a set time, or you can delete them here."
+        description="Every photo you have added. Delete any of them here."
         actions={items && <span className="badge badge-neutral">{items.length} photo{items.length === 1 ? "" : "s"}</span>}
       />
       {ready && !me && (
         <EmptyState icon="lock" title="Sign in to see your library">
-          <Link href="/signin" className="link">Sign in</Link> with your access key.
+          <Link href="/signin" className="link">Sign in</Link> to manage your photos.
         </EmptyState>
       )}
       {err && <Alert tone="danger">{err}</Alert>}
@@ -67,19 +67,12 @@ export default function LibraryPage() {
             <li key={it.photo_id} className="card overflow-hidden">
               <div className="relative">
                 <AuthImage enlarge photoId={it.photo_id} alt="photo in your library" className="aspect-square w-full object-cover" />
-                {it.review_status !== "approved" && (
-                  <div className="absolute left-2 top-2 rounded-full bg-surface/90 shadow-sm backdrop-blur">
-                    <StatusBadge status={it.review_status} />
-                  </div>
-                )}
               </div>
               <div className="flex items-center justify-between gap-2 p-3 text-xs text-muted">
                 <span>{it.face_count} face{it.face_count === 1 ? "" : "s"}</span>
-                {can("photos:delete") && (
                   <button className="inline-flex items-center gap-1 hover:text-danger" onClick={() => remove(it.photo_id)} aria-label="Delete this photo">
                     <Icon name="trash" className="h-3.5 w-3.5" /> Delete
                   </button>
-                )}
               </div>
             </li>
           ))}

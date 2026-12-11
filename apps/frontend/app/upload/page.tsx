@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import ConsentCheck from "@/components/ConsentCheck";
 import Dropzone, { MAX_BATCH } from "@/components/Dropzone";
 import { Icon, PageHeader, Spinner } from "@/components/ui";
 import { uploadPhoto, type UploadResponse } from "@/lib/api";
@@ -18,22 +17,16 @@ type BatchItem = {
 
 /** Step 1 of 2: put photos in the library. */
 export default function AddPhotosPage() {
-  const { ready, can } = useSession();
+  const { ready, me } = useSession();
   const { t } = useT();
   const [busy, setBusy] = useState(false);
-  const [consent, setConsent] = useState(false);
-  // Off unless ticked: age is never guessed from faces (ACC-05).
-  const [minors, setMinors] = useState(false);
-  const [guardian, setGuardian] = useState(false);
   const [items, setItems] = useState<BatchItem[]>([]);
 
-  const ok = consent && (!minors || guardian);
   const finished = items.length > 0 && items.every((i) => i.state === "done" || i.state === "error");
   const added = items.filter((i) => i.state === "done").length;
   const failed = items.filter((i) => i.state === "error").length;
-  const waitingForApproval = items.some((i) => i.result?.review_status === "pending");
 
-  // Photos go up one at a time with the same answers for the whole batch.
+  // Photos go up one at a time.
   async function handleMany(files: File[]) {
     setBusy(true);
     setItems(files.map((f) => ({ name: f.name, state: "waiting" as const })));
@@ -42,7 +35,7 @@ export default function AddPhotosPage() {
     for (let i = 0; i < files.length; i++) {
       patch(i, { state: "uploading" });
       try {
-        const r = await uploadPhoto(files[i], consent, { present: minors, guardianConsent: guardian });
+        const r = await uploadPhoto(files[i]);
         patch(i, { state: "done", result: r });
       } catch (e: any) {
         patch(i, { state: "error", error: e.message ?? "upload failed" });
@@ -56,7 +49,7 @@ export default function AddPhotosPage() {
       <PageHeader title={t("index.title")} description={t("index.lead")} />
 
       <section className="card space-y-5 p-5 sm:p-6">
-        {ready && !can("photos:write") ? (
+        {ready && !me ? (
           <div className="flex flex-col items-center py-8 text-center">
             <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-sunken text-subtle">
               <Icon name="lock" className="h-5 w-5" />
@@ -66,24 +59,9 @@ export default function AddPhotosPage() {
           </div>
         ) : (
           <>
-            <div className="space-y-3">
-              <ConsentCheck purpose="index" checked={consent} onChange={setConsent} />
-              <label className="choice">
-                <input type="checkbox" className="mt-0.5" checked={minors} onChange={(e) => setMinors(e.target.checked)} />
-                <span className="leading-relaxed">{t("minors.question")}</span>
-              </label>
-              {minors && (
-                <label className="choice ml-6">
-                  <input type="checkbox" className="mt-0.5" checked={guardian} onChange={(e) => setGuardian(e.target.checked)} />
-                  <span className="leading-relaxed">{t("minors.guardian")}</span>
-                </label>
-              )}
-            </div>
-
             <Dropzone
               onFiles={handleMany}
-              disabled={busy || !ok}
-              locked={!ok}
+              disabled={busy}
               hint={`JPG, PNG or WebP. Up to ${MAX_BATCH} photos at a time.`}
             />
 
@@ -123,9 +101,6 @@ export default function AddPhotosPage() {
                 <p className="text-sm text-fg">
                   <strong>{added}</strong> photo{added === 1 ? "" : "s"} added
                   {failed > 0 && <> · {failed} couldn&apos;t be used</>}.
-                  {waitingForApproval && (
-                    <> They can be searched once approved on the <Link href="/review" className="link">Review</Link> page.</>
-                  )}
                 </p>
                 {added > 0 && (
                   <Link href="/" className="btn">
@@ -137,13 +112,6 @@ export default function AddPhotosPage() {
           </>
         )}
       </section>
-
-      <p className="mt-4 flex items-start gap-2 text-xs text-subtle">
-        <Icon name="shield" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-        <span>
-          {t("index.scope")} <Link href="/privacy" className="link">{t("consent.link")}</Link>.
-        </span>
-      </p>
     </div>
   );
 }
