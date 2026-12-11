@@ -2,36 +2,24 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
 import { Icon, type IconName } from "@/components/ui";
-import { getPolicy, logout } from "@/lib/api";
+import { logout } from "@/lib/api";
 import { useT } from "@/lib/i18n";
 import { useSession } from "@/lib/session";
 
-type NavItem = { href: string; key: string; icon: IconName; perm?: string; reviewOnly?: boolean };
+type NavItem = { href: string; key: string; icon: IconName; adminOnly?: boolean };
 
-// One account, one short menu. Review only shows up when a review step is switched on
-// (REQUIRE_INDEX_REVIEW / REQUIRE_SEARCH_REVIEW). Appeal and Admin pages still work at
-// /appeal and /admin but are not in the menu.
 const NAV: NavItem[] = [
-  { href: "/upload", key: "nav.index", icon: "upload", perm: "photos:write" },
+  { href: "/upload", key: "nav.index", icon: "upload", adminOnly: true },
   { href: "/", key: "nav.search", icon: "search" },
-  { href: "/gallery", key: "nav.gallery", icon: "image", perm: "photos:read" },
-  { href: "/review", key: "nav.review", icon: "shield", perm: "review:decide", reviewOnly: true },
-  { href: "/admin", key: "nav.admin", icon: "sliders", perm: "system:control" },
+  { href: "/gallery", key: "nav.gallery", icon: "image", adminOnly: true },
 ];
 
 export default function SiteHeader() {
-  const { me, ready, can } = useSession();
+  const { me, ready } = useSession();
   const { t } = useT();
   const path = usePathname();
-  const [reviewOn, setReviewOn] = useState(false);
-  useEffect(() => {
-    getPolicy()
-      .then((p) => setReviewOn(p.human_review.indexing_requires_approval || p.human_review.search_results_require_approval))
-      .catch(() => {});
-  }, []);
-  const items = NAV.filter((n) => (!n.perm || can(n.perm)) && (!n.reviewOnly || reviewOn));
+  const items = NAV.filter((n) => !n.adminOnly || me);
   const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
 
   return (
