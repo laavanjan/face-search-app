@@ -18,6 +18,7 @@ export default function AboutPage() {
             <li>Open &quot;Find yourself&quot;.</li>
             <li>Upload a clear photo of a face, or click a demo photo.</li>
             <li>See the matching photos.</li>
+            <li>Open the Library to look at all the photos.</li>
           </ol>
         </div>
         <div>
@@ -29,7 +30,7 @@ export default function AboutPage() {
           <ul className="list-disc space-y-1 pl-5">
             <li>The photo you search with is not saved.</li>
             <li>Matches can be wrong.</li>
-            <li>Only the admin can add or delete photos.</li>
+            <li>Everyone can look at the Library, but only the admin can add or delete photos.</li>
           </ul>
         </div>
         <div>
