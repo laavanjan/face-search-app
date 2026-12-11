@@ -12,7 +12,7 @@ type NavItem = { href: string; key: string; icon: IconName; adminOnly?: boolean 
 const NAV: NavItem[] = [
   { href: "/upload", key: "nav.index", icon: "upload", adminOnly: true },
   { href: "/", key: "nav.search", icon: "search" },
-  { href: "/gallery", key: "nav.gallery", icon: "image", adminOnly: true },
+  { href: "/gallery", key: "nav.gallery", icon: "image" },
   { href: "/about", key: "nav.about", icon: "info" },
 ];
 
