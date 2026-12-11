@@ -1,18 +1,5 @@
 """Qdrant wrapper. Falls back to an in-memory client when QDRANT_URL is blank,
 so local dev works without any external service.
-
-Payload allowlist (data minimisation - every field has a consumer):
-  photo_id       join key to the stored photo (opaque, server-generated)
-  bbox           reviewer UI + search result overlay
-  det_score      reviewer evidence
-  quality        reviewer evidence / ranking
-  review_status  human-oversight gate: only "approved" faces are searchable
-  indexed_at     retention TTL (governance/data-retention-policy.yaml)
-  uploaded_by    separation of duties (uploader cannot approve own upload)
-  model          ties the embedding to the model that produced it (re-index on change)
-  minor          photo shows someone under 18 (guardian consent asserted): forced
-                 human review + shorter retention (governance/vulnerable-users.yaml)
-No filenames, EXIF or free text are stored.
 """
 from __future__ import annotations
 
@@ -31,8 +18,6 @@ log = logging.getLogger(__name__)
 _client: QdrantClient | None = None
 _lock = threading.Lock()
 DIM = 512
-
-PENDING, APPROVED, DISPUTED = "pending", "approved", "disputed"
 
 
 def _get_client() -> QdrantClient:
@@ -82,10 +67,7 @@ def upsert(
     bbox: tuple[int, int, int, int],
     det_score: float,
     quality: float,
-    review_status: str,
     indexed_at: float,
-    uploaded_by: str,
-    minor: bool = False,
 ) -> None:
     s = get_settings()
     client = _get_client()
@@ -97,11 +79,8 @@ def upsert(
             "bbox": list(bbox),
             "det_score": det_score,
             "quality": quality,
-            "review_status": review_status,
             "indexed_at": indexed_at,
-            "uploaded_by": uploaded_by,
             "model": s.face_model_name,
-            "minor": minor,
         },
     )
     retry(
@@ -110,18 +89,13 @@ def upsert(
     )
 
 
-def search(embedding: list[float], limit: int = 20, score_threshold: float = 0.35):
-    """Similarity search over human-approved faces only."""
+def search(embedding: list[float], limit: int = 20, score_threshold: float = 0.5):
     s = get_settings()
     client = _get_client()
-    flt = qm.Filter(
-        must=[qm.FieldCondition(key="review_status", match=qm.MatchValue(value=APPROVED))]
-    )
     return retry(
         lambda: client.search(
             collection_name=s.qdrant_collection,
             query_vector=embedding,
-            query_filter=flt,
             limit=limit,
             score_threshold=score_threshold,
         ),
@@ -166,29 +140,15 @@ def faces_for_photo(photo_id: str) -> list[dict]:
     return [{"face_id": str(p.id), **(p.payload or {})} for p in _scroll(_photo_filter(photo_id))]
 
 
-def photos(limit: int = 200, status: str | None = None) -> list[dict]:
+def photos(limit: int = 200) -> list[dict]:
     """Distinct photos with their faces, newest first."""
-    flt = None
-    if status:
-        flt = qm.Filter(
-            must=[qm.FieldCondition(key="review_status", match=qm.MatchValue(value=status))]
-        )
     grouped: dict[str, dict] = {}
-    for p in _scroll(flt):
+    for p in _scroll():
         pl = p.payload or {}
         pid = pl.get("photo_id")
         if not pid:
             continue
-        g = grouped.setdefault(
-            pid,
-            {
-                "photo_id": pid,
-                "review_status": pl.get("review_status"),
-                "indexed_at": pl.get("indexed_at"),
-                "uploaded_by": pl.get("uploaded_by"),
-                "faces": [],
-            },
-        )
+        g = grouped.setdefault(pid, {"photo_id": pid, "indexed_at": pl.get("indexed_at"), "faces": []})
         g["faces"].append(
             {
                 "face_id": str(p.id),
@@ -199,21 +159,6 @@ def photos(limit: int = 200, status: str | None = None) -> list[dict]:
         )
     items = sorted(grouped.values(), key=lambda g: g["indexed_at"] or 0, reverse=True)
     return items[:limit]
-
-
-def set_photo_status(photo_id: str, status: str) -> int:
-    s = get_settings()
-    n = len(faces_for_photo(photo_id))
-    if n:
-        retry(
-            lambda: _get_client().set_payload(
-                collection_name=s.qdrant_collection,
-                payload={"review_status": status},
-                points=_photo_filter(photo_id),
-            ),
-            op="qdrant.set_payload",
-        )
-    return n
 
 
 def delete_by_photo_id(photo_id: str) -> int:
@@ -228,36 +173,3 @@ def delete_by_photo_id(photo_id: str) -> int:
             op="qdrant.delete",
         )
     return n
-
-
-def expired_photo_ids(cutoff_ts: float, minors_only: bool = False) -> set[str]:
-    must = [qm.FieldCondition(key="indexed_at", range=qm.Range(lt=cutoff_ts))]
-    if minors_only:
-        must.append(qm.FieldCondition(key="minor", match=qm.MatchValue(value=True)))
-    flt = qm.Filter(must=must)
-    return {(p.payload or {}).get("photo_id") for p in _scroll(flt)} - {None}
-
-
-def migrate_legacy_payloads(now: float) -> int:
-    """Bring points written before the governance changes into line:
-    drop `filename`, stamp `indexed_at` (starts the TTL), and send faces with
-    no review status back through human review."""
-    s = get_settings()
-    client = _get_client()
-    fixed = 0
-    for p in _scroll():
-        pl = p.payload or {}
-        patch = {}
-        if "indexed_at" not in pl:
-            patch["indexed_at"] = now
-        if "review_status" not in pl:
-            patch["review_status"] = PENDING
-        if patch:
-            client.set_payload(collection_name=s.qdrant_collection, payload=patch, points=[p.id])
-        if "filename" in pl:
-            client.delete_payload(collection_name=s.qdrant_collection, keys=["filename"], points=[p.id])
-        if patch or "filename" in pl:
-            fixed += 1
-    if fixed:
-        log.info("Migrated %d legacy vector payload(s).", fixed)
-    return fixed

@@ -1,7 +1,7 @@
 """Photo storage abstraction: S3 when AWS is configured, local disk otherwise.
 
 Objects are private. Photos are only ever served through the authenticated
-`GET /photos/{photo_id}` route; there are no public bucket URLs.
+`GET /photos/{photo_id}` route or signed search links; there are no public bucket URLs.
 """
 from __future__ import annotations
 
