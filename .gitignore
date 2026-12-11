@@ -56,3 +56,7 @@ apps/backend/data/
 
 # Claude Code local settings
 .claude/
+
+# Personal notes, kept locally and not tracked
+CHANGELOG.md
+TASKS.md
