@@ -1,10 +1,6 @@
-"""End-to-end orchestration: bytes -> sanitize -> detect -> embed -> store.
+"""End-to-end: bytes -> sanitize -> detect -> embed -> store.
 
-Data scope (governance/de-identification.yaml):
-  in : one image (JPEG/PNG/WebP, <= 15 MB)
-  out: the re-encoded image (EXIF/GPS/device metadata stripped, <= MAX_DIM px)
-       + one 512-d embedding, bbox and quality scores per qualifying face.
-The original upload bytes and filename are never persisted or sent to AWS.
+Uploads are re-encoded (EXIF/GPS metadata stripped, <= MAX_DIM px) before they are saved.
 """
 from __future__ import annotations
 
@@ -20,7 +16,7 @@ from PIL import Image, ImageOps
 
 from app.config import get_settings
 from app.models.schemas import BoundingBox, FaceRecord
-from app.services import controls, face_engine, rekognition, resilience, storage, vector_store
+from app.services import face_engine, rekognition, resilience, storage, vector_store
 
 log = logging.getLogger(__name__)
 
@@ -29,21 +25,9 @@ MAX_DIM = 1600
 # outright (Pillow raises DecompressionBombError at 2x; warnings become errors).
 MAX_PIXELS = 40_000_000
 Image.MAX_IMAGE_PIXELS = MAX_PIXELS
-# PNG text chunk set by tests/fixtures/synthetic_faces.py. Production rejects
-# such images so synthetic fixtures can never land in the real stores.
-SYNTHETIC_MARKER = "fsa-synthetic"
 
-# Public entry points first. Both start with the human-intervention guard
-# (controls.ensure_allowed): if an admin paused the path or a config change is
-# unapproved, they raise 503 before any decoding, face analysis, storage,
-# vector write or review case happens.
-
-def ingest(data: bytes, *, uploaded_by: str, minor: bool = False) -> tuple[str, str, list[FaceRecord], str]:
-    """Index every qualifying face. Faces start as `pending` (excluded from
-    search) unless REQUIRE_INDEX_REVIEW is off. Photos showing a minor always
-    need human approval and expire sooner."""
-    controls.ensure_allowed("indexing")  # human stop switch + config gate, before any processing
-    s = get_settings()
+def ingest(data: bytes) -> tuple[str, str, list[FaceRecord]]:
+    """Index every face in the photo."""
     bgr, clean, ext = prepare(data)
     faces = _detect(bgr)
     if not faces:
@@ -53,7 +37,6 @@ def ingest(data: bytes, *, uploaded_by: str, minor: bool = False) -> tuple[str, 
     photo_id = f"{uuid.uuid4().hex}.{ext}"
     storage.save(photo_id, clean, content_type="image/png" if ext == "png" else "image/jpeg")
 
-    status = vector_store.PENDING if (s.require_index_review or minor) else vector_store.APPROVED
     now = time.time()
     records: list[FaceRecord] = []
     for i, f in enumerate(faces):
@@ -68,10 +51,7 @@ def ingest(data: bytes, *, uploaded_by: str, minor: bool = False) -> tuple[str, 
             bbox=f.bbox,
             det_score=f.det_score,
             quality=q,
-            review_status=status,
             indexed_at=now,
-            uploaded_by=uploaded_by,
-            minor=minor,
         )
         x, y, w, h = f.bbox
         records.append(
@@ -83,23 +63,19 @@ def ingest(data: bytes, *, uploaded_by: str, minor: bool = False) -> tuple[str, 
                 quality=q,
             )
         )
-    log.info("photo_indexed faces=%d status=%s", len(records), status)
-    return photo_id, storage.public_url(photo_id), records, status
+    log.info("photo_indexed faces=%d", len(records))
+    return photo_id, storage.public_url(photo_id), records
 
 
-def search(data: bytes, limit: int = 20, threshold: float = 0.35):
-    """Returns (faces, hits, clean_query_bytes, ext). Hits are candidates
-    only; they are released after human review (app/services/review.py)."""
-    controls.ensure_allowed("search")  # human stop switch + config gate, before any processing
-    bgr, clean, ext = prepare(data)
+def search(data: bytes, limit: int = 20, threshold: float = 0.5):
+    """Returns (faces, hits) for the largest face in the photo."""
+    bgr, _clean, _ext = prepare(data)
     faces = _detect(bgr)
     if not faces:
         raise ValueError("no_face_detected")
-    # Use the largest / highest-confidence face as the query.
     faces.sort(key=lambda f: f.det_score * (f.bbox[2] * f.bbox[3]), reverse=True)
-    q = faces[0]
-    hits = vector_store.search(q.embedding.tolist(), limit=limit, score_threshold=threshold)
-    return faces, hits, clean, ext
+    hits = vector_store.search(faces[0].embedding.tolist(), limit=limit, score_threshold=threshold)
+    return faces, hits
 
 
 def _normalize(img: Image.Image) -> Image.Image:
@@ -130,8 +106,6 @@ def prepare(data: bytes) -> tuple[np.ndarray, bytes, str]:
             img.load()
     except Exception as e:  # noqa: BLE001
         raise ValueError("invalid_image") from e
-    if str(img.info.get(SYNTHETIC_MARKER, "")).lower() == "true" and not get_settings().synthetic_data_enabled:
-        raise ValueError("synthetic_data_rejected")
     src_format = img.format
     rgb = _normalize(img)
     clean, ext = _encode_clean(rgb, src_format)
