@@ -10,8 +10,8 @@ A face-recognition photo search built to explore the tradeoff between managed cl
 |---|---|---|
 | Find yourself (`/`) | anyone | Upload a face photo, or click a demo photo, and see the matching photos |
 | About (`/about`) | anyone | What the project is, in plain English |
+| Library (`/gallery`) | anyone | Look at all the photos (read-only) |
 | Add photos (`/upload`) | admin | Add photos to the library |
-| Library (`/gallery`) | admin | View and delete photos |
 
 The photo you search with is not saved. Matches can be wrong. Each visitor can search 8 times per 10 minutes and 40 times a day (`PUBLIC_SEARCH_PER_10MIN`, `PUBLIC_SEARCH_PER_DAY`).
 
@@ -131,8 +131,9 @@ Admin routes need `Authorization: Bearer <token>`.
 | POST | `/public/search` | anyone | Multipart `file`; returns matching photos. Rate limited. |
 | GET/POST | `/public/demo`, `/public/demo/{sample}`, `/public/demo/{sample}/search` | anyone | Demo photos. |
 | POST | `/upload` | admin | Multipart `file`; searchable at once. |
-| GET | `/gallery`, `/photos/{photo_id}` | admin | List and fetch photos. |
-| DELETE | `/photos/{photo_id}` | admin | Remove a photo and its face data. |
+| GET | `/public/library` | anyone | List every photo (read-only), with short-lived links. |
+| GET | `/photos/{photo_id}` | admin | Fetch a photo. |
+| DELETE | `/photos/{photo_id}` | admin | Remove a photo and its face data (admin can also do this from the Library page). |
 | POST | `/auth/login`, `/auth/logout` | -- | Admin sign-in. |
 | GET | `/health` | anyone | Status. |
 
