@@ -5,8 +5,8 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from app.config import get_settings
-from app.security import ROLE_PERMISSIONS, Principal, _presented_token, current_principal
-from app.services import audit, passwords, ratelimit, sessions
+from app.security import Principal, _presented_token, current_principal
+from app.services import passwords, ratelimit, sessions
 
 router = APIRouter()
 
@@ -30,9 +30,8 @@ def login(body: LoginRequest, request: Request):
     if not (user_ok and pw_ok and s.admin_password_hash):
         ratelimit.hit("auth", key)
         raise HTTPException(401, "Wrong username or password.")
-    principal = Principal(s.admin_username, ("owner",), ROLE_PERMISSIONS["owner"])
+    principal = Principal(s.admin_username)
     token, ttl = sessions.create(principal, s.session_hours)
-    audit.record(principal, "auth.login", None)
     return {"token": token, "expires_in": ttl, "name": principal.name}
 
 
