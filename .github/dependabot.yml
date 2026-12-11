@@ -1,4 +1,4 @@
-# Automated dependency updates (SEC-05). Policy: governance/vulnerability-management.yaml.
+# Automated dependency updates.
 # Security updates are opened as soon as an advisory is published; version updates weekly.
 version: 2
 updates:

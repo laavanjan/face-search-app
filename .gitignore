@@ -50,7 +50,7 @@ Thumbs.db
 *.log
 logs/
 
-# --- Runtime data (face photos, vectors, governance DB) - never commit ---
+# --- Runtime data (face photos, vectors) - never commit ---
 data/
 apps/backend/data/
 
