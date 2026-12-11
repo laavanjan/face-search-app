@@ -3,13 +3,12 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@/components/ui";
-import { caseQueryImageUrl, photoObjectUrl } from "@/lib/api";
+import { photoObjectUrl } from "@/lib/api";
 
 type Props = {
   /** A ready-to-load address (public results use short-lived signed links). */
   url?: string;
   photoId?: string;
-  caseId?: string;
   alt: string;
   className?: string;
   /** Click (or Enter) opens the photo full size in a viewer. */
@@ -18,7 +17,7 @@ type Props = {
 
 /** Photos are behind auth, so plain <img src> cannot load them: fetch with the
  * bearer token and render a short-lived object URL instead. */
-export default function AuthImage({ url: direct, photoId, caseId, alt, className, enlarge }: Props) {
+export default function AuthImage({ url: direct, photoId, alt, className, enlarge }: Props) {
   const [src, setSrc] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState(false);
@@ -30,8 +29,7 @@ export default function AuthImage({ url: direct, photoId, caseId, alt, className
     }
     let url: string | null = null;
     let alive = true;
-    const p = caseId ? caseQueryImageUrl(caseId) : photoObjectUrl(photoId!);
-    p.then((u) => {
+    photoObjectUrl(photoId!).then((u) => {
       url = u;
       if (alive) setSrc(u);
       else URL.revokeObjectURL(u);
@@ -40,7 +38,7 @@ export default function AuthImage({ url: direct, photoId, caseId, alt, className
       alive = false;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [direct, photoId, caseId]);
+  }, [direct, photoId]);
 
   // Esc closes the viewer.
   useEffect(() => {

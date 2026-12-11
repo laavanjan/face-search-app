@@ -16,13 +16,11 @@ type Props = {
   label?: string;
   hint?: string;
   disabled?: boolean;
-  /** Earlier steps (consent, purpose) are incomplete: say so instead of the file hint. */
-  locked?: boolean;
 };
 
 /** Keyboard-operable (Enter/Space), labelled for screen readers, works with
  * touch (tap opens the picker) and shrinks large photos on the device first. */
-export default function Dropzone({ onFile, onFiles, label, hint, disabled, locked }: Props) {
+export default function Dropzone({ onFile, onFiles, label, hint, disabled }: Props) {
   const { t } = useT();
   const multiple = !!onFiles;
   const [active, setActive] = useState(false);
@@ -120,10 +118,10 @@ export default function Dropzone({ onFile, onFiles, label, hint, disabled, locke
       ) : (
         <>
           <div aria-hidden className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-surface text-accent shadow-card ring-1 ring-line">
-            <Icon name={locked ? "lock" : "upload"} className="h-5 w-5" />
+            <Icon name="upload" className="h-5 w-5" />
           </div>
           <div className="font-medium text-fg">{label ?? t("drop.label")}</div>
-          <div className="mt-1 max-w-md text-sm text-muted">{locked ? t("drop.locked") : hint ?? t("drop.hint")}</div>
+          <div className="mt-1 max-w-md text-sm text-muted">{hint ?? t("drop.hint")}</div>
         </>
       )}
       {note && <div role="status" className="mt-2 text-xs text-muted">{note}</div>}
