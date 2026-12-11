@@ -13,6 +13,7 @@ const NAV: NavItem[] = [
   { href: "/upload", key: "nav.index", icon: "upload", adminOnly: true },
   { href: "/", key: "nav.search", icon: "search" },
   { href: "/gallery", key: "nav.gallery", icon: "image", adminOnly: true },
+  { href: "/about", key: "nav.about", icon: "info" },
 ];
 
 export default function SiteHeader() {
