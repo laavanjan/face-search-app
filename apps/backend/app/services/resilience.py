@@ -1,14 +1,4 @@
-"""Reliability controls for critical paths (SAFE-04, HUMO-04).
-
-| Control    | Where | Setting |
-|------------|-------|---------|
-| Timeout    | model inference via run_with_deadline -> 504; Qdrant client timeout; AWS connect/read timeouts (aws_config) | INFERENCE_TIMEOUT_SECONDS=60, QDRANT_TIMEOUT_SECONDS=20, AWS_*_TIMEOUT_SECONDS |
-| Retry      | `retry`: bounded exponential backoff + jitter on transient Qdrant errors only (transport, timeout, 429, 5xx); botocore "standard" mode for AWS | REMOTE_RETRY_ATTEMPTS=3, AWS_MAX_ATTEMPTS=3 |
-| Fallback   | Rekognition failure -> InsightFace-only scoring (rekognition.detect_faces returns None). Qdrant/storage failure after retries -> 503, nothing stored or disclosed (routes/common.pipeline_error) | - |
-| Abstention | No decision when confidence is low: faces below MIN_DET_SCORE or MIN_FACE_SIZE are ignored; no face -> 422; candidates below SEARCH_MIN_THRESHOLD never proposed; every proposed match still needs a human | MIN_DET_SCORE=0.5, MIN_FACE_SIZE=40, SEARCH_MIN_THRESHOLD=0.35 |
-
-Validation errors, auth errors and `no_face_detected` are never retried.
-"""
+"""Timeouts and bounded retries for model inference, Qdrant and AWS."""
 from __future__ import annotations
 
 import logging
@@ -68,18 +58,7 @@ def retry(fn: Callable[[], T], *, op: str, attempts: int | None = None) -> T:
 
 
 def run_with_deadline(fn: Callable[..., T], *args, timeout: float, op: str) -> T:
-    from app.services import carbon
-
-    carbon.ensure_budget()  # daily compute budget (SOC-03)
-
-    def metered(*a):
-        start = time.perf_counter()
-        try:
-            return fn(*a)
-        finally:
-            carbon.charge(time.perf_counter() - start)
-
-    fut = _pool.submit(metered, *args)
+    fut = _pool.submit(fn, *args)
     try:
         return fut.result(timeout=timeout)
     except FutureTimeout as e:

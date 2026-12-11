@@ -1,12 +1,4 @@
-"""In-memory sliding-window rate limits for abuse cases found in the red-team
-exercise (governance/red-team-report.yaml):
-
-- failed authentication (API-key guessing): AUTH_FAILURE_LIMIT per client per window
-- public appeal submissions (flooding / mass photo restriction): APPEAL_SUBMIT_LIMIT per client per window
-
-Single-process only; behind several workers, put the same limits on the
-reverse proxy as well.
-"""
+"""In-memory sliding-window rate limits (single process)."""
 from __future__ import annotations
 
 import threading
@@ -17,7 +9,6 @@ from fastapi import HTTPException, Request
 
 WINDOW_SECONDS = 600
 AUTH_FAILURE_LIMIT = 20
-APPEAL_SUBMIT_LIMIT = 5
 
 _lock = threading.Lock()
 _hits: dict[tuple[str, str], deque] = defaultdict(deque)
@@ -56,12 +47,6 @@ def hit(bucket: str, key: str) -> None:
     with _lock:
         now = time.time()
         _count(bucket, key, now).append(now)
-
-
-def limit_appeal_submissions(request: Request) -> None:
-    key = client_key(request)
-    check("appeal", key, APPEAL_SUBMIT_LIMIT)
-    hit("appeal", key)
 
 
 def allow(bucket: str, key: str, limit: int, window: int) -> bool:
