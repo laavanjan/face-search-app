@@ -8,7 +8,7 @@ export type FaceRecord = {
 export type UploadResponse = { photo_id: string; url: string; faces: FaceRecord[]; message: string };
 export type Health = { status: string; public_search_enabled: boolean; indexed_faces: number | null };
 export type Me = { name: string };
-export type GalleryItem = { photo_id: string; url: string; indexed_at: number; face_count: number; quality: number };
+export type LibraryItem = { photo_id: string; url: string; indexed_at: number; face_count: number };
 export type PublicSearch = { matches: { photo_id: string; url: string; score: number }[] };
 
 // ---- auth -------------------------------------------------------------------
@@ -95,10 +95,13 @@ export const publicSearch = (file: File) => json<PublicSearch>("/public/search",
 export const getDemoSamples = () => json<{ samples: string[] }>("/public/demo");
 export const demoSearch = (id: string) => json<PublicSearch>(`/public/demo/${id}/search`, { method: "POST" });
 
-// ---- library (admin) --------------------------------------------------------
+// ---- library ----------------------------------------------------------------
 
+/** Everyone can look at the library. */
+export const getLibrary = () => json<{ count: number; items: LibraryItem[] }>("/public/library");
+
+// Changing it needs the admin.
 export const uploadPhoto = (file: File) => json<UploadResponse>("/upload", withFile(file));
-export const getGallery = () => json<{ count: number; items: GalleryItem[] }>("/gallery");
 export const deletePhoto = (photo_id: string) => json(`/photos/${photo_id}`, { method: "DELETE" });
 
 export async function photoObjectUrl(photo_id: string): Promise<string> {
