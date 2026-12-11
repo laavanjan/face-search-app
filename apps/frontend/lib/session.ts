@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { AUTH_EVENT, getAccessKey, whoami, type Me } from "@/lib/api";
 
-/** Current principal (null when signed out). `ready` is false until checked. */
+/** The signed-in admin (null when signed out). `ready` is false until checked. */
 export function useSession() {
   const [me, setMe] = useState<Me | null>(null);
   const [ready, setReady] = useState(false);
@@ -29,6 +29,5 @@ export function useSession() {
     };
   }, []);
 
-  const can = useCallback((perm: string) => !!me?.permissions.includes(perm), [me]);
-  return { me, ready, can };
+  return { me, ready };
 }
