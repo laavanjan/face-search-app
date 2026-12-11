@@ -27,7 +27,7 @@ if ! swapon --show | grep -q /swapfile; then
   echo '/swapfile none swap sw 0 0' >> /etc/fstab
 fi
 
-mkdir -p "$APP"/data/{qdrant,photos,governance,insightface}
+mkdir -p "$APP"/data/{qdrant,photos,insightface}
 chmod 700 "$APP"
 
 # HTTPS hostname from the public IP: 203.0.113.7 -> 203-0-113-7.sslip.io

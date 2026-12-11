@@ -18,11 +18,9 @@ services:
       ENVIRONMENT: production
       QDRANT_URL: http://qdrant:6333
       LOCAL_PHOTO_DIR: /data/photos
-      GOVERNANCE_DB_PATH: /data/governance/governance.db
       ALLOWED_ORIGINS: https://${SITE_ADDRESS:?SITE_ADDRESS is not set}
     volumes:
       - /opt/face-search/data/photos:/data/photos
-      - /opt/face-search/data/governance:/data/governance
       # InsightFace downloads ~200MB of model weights on first use; keep them across deploys.
       - /opt/face-search/data/insightface:/root/.insightface
     depends_on: [qdrant]

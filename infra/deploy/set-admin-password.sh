@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Run ON the EC2 host, interactively (Session Manager):  sudo bash set-admin-password.sh
-# Sets the admin username + password (typed here, hidden, never stored in plain text),
-# turns on the public "find yourself" search and the single-admin review settings, and
-# restarts the backend. Re-run it any time to change the password.
+# Sets the admin username + password (typed here, hidden, never stored in plain text)
+# and restarts the backend. Re-run it any time to change the password.
 set -euo pipefail
 
 APP=/opt/face-search
@@ -31,16 +30,13 @@ unset PW PW2
 
 cp -p "$ENV" "$ENV.bak-$(date +%Y%m%d%H%M%S)"
 # Drop the settings this script owns, then write them fresh.
-sed -i -E '/^(ADMIN_USERNAME|ADMIN_PASSWORD_HASH|PUBLIC_SEARCH_ENABLED|TRUST_PROXY_HEADERS|REQUIRE_INDEX_REVIEW|REQUIRE_SEARCH_REVIEW|ALLOW_SELF_REVIEW|API_KEYS|ALLOWED_ROLE_BUNDLES)=/d' "$ENV"
+sed -i -E '/^(ADMIN_USERNAME|ADMIN_PASSWORD_HASH|PUBLIC_SEARCH_ENABLED|TRUST_PROXY_HEADERS|API_KEYS)=/d' "$ENV"
 umask 077
 cat >> "$ENV" <<EOT
 ADMIN_USERNAME=$USERNAME
 ADMIN_PASSWORD_HASH=$HASH
 PUBLIC_SEARCH_ENABLED=true
 TRUST_PROXY_HEADERS=true
-REQUIRE_INDEX_REVIEW=false
-REQUIRE_SEARCH_REVIEW=false
-ALLOW_SELF_REVIEW=true
 API_KEYS=
 EOT
 chmod 600 "$ENV"
@@ -50,5 +46,4 @@ docker compose --project-name face-search --env-file "$APP/stack.env" -f infra/d
 
 echo
 echo "Done. Admin sign-in: https://$(grep ^SITE_ADDRESS "$APP/stack.env" | cut -d= -f2)/signin"
-echo "Next: sign in, open Admin, and approve the configuration once (the review settings changed)."
 echo "Old API keys were switched off (API_KEYS is now empty). Backup: $ENV.bak-*"

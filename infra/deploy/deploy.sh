@@ -19,8 +19,8 @@ fi
 if ! grep -qE '^DATA_ENCRYPTION_KEY=.{20,}' "$BACKEND_ENV"; then
   echo "backend.env needs a real DATA_ENCRYPTION_KEY (20+ chars)."; exit 1
 fi
-if ! grep -qE '^API_KEYS=.*sha256:[0-9a-fA-F]{64}' "$BACKEND_ENV"; then
-  echo "backend.env API_KEYS must use sha256:<hex> tokens in production."; exit 1
+if ! grep -qE '^(ADMIN_PASSWORD_HASH=scrypt:|API_KEYS=.*sha256:[0-9a-fA-F]{64})' "$BACKEND_ENV"; then
+  echo "backend.env needs ADMIN_PASSWORD_HASH (set-admin-password.sh) or a sha256: token in API_KEYS."; exit 1
 fi
 
 set_var() {

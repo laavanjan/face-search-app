@@ -1,6 +1,6 @@
 # Deploying to AWS (EC2 + GitHub Actions)
 
-Push to `main` -> CI passes -> the **Deploy** workflow builds the backend and frontend images,
+Push to `main` -> the **Deploy** workflow builds the backend and frontend images,
 pushes them to ECR, and tells one EC2 host (over SSM, no SSH) to pull and restart the stack.
 Caddy on the host serves HTTPS with a free Let's Encrypt certificate.
 
@@ -53,10 +53,10 @@ AWS_ACCESS_KEY_ID=...
 AWS_SECRET_ACCESS_KEY=...
 AWS_REGION=us-east-1
 S3_BUCKET_NAME=face-search-app-laavanjan
-API_KEYS=you:admin:sha256:<hex digest>,rita:reviewer:sha256:<hex digest>
+API_KEYS=me:owner:sha256:<hex digest>
 DATA_ENCRYPTION_KEY=<generated secret>
 ```
-Keep the raw tokens in your password manager; you sign in to the app with them. Any other settings
+Then run `sudo bash set-admin-password.sh` to set the web sign-in. Keep the raw token in your password manager for scripts. Any other settings
 from `apps/backend/.env.example` can be added too. `ENVIRONMENT=production` is set by the compose file.
 Then `chmod 600 /opt/face-search/backend.env`.
 
@@ -113,8 +113,8 @@ Name it `face-search-github-deploy` and attach this inline policy:
 
 ## 7. GitHub settings
 Repo -> Settings:
-- **Environments** -> New environment `production`. Add yourself as a **required reviewer** so
-  every deploy needs your approval (recommended for a face-search system).
+- **Environments** -> New environment `production`. Optionally add yourself as a
+  required reviewer so every deploy waits for your approval.
 - **Secrets and variables -> Actions -> Variables** (these are not secrets): `AWS_REGION`,
   `AWS_DEPLOY_ROLE_ARN` (the role ARN from step 6), `EC2_INSTANCE_ID`.
 
@@ -124,9 +124,6 @@ Actions -> Deploy -> **Run workflow**. Open `https://<your-address>.sslip.io`.
 
 First deploy notes:
 - The first search/upload downloads ~200 MB of InsightFace weights (kept on disk afterwards).
-- The app pauses indexing and search until an admin approves the configuration
-  (`POST /admin/config/approve`, see `docs/governance/change-management.md`). `/health` shows
-  `config_approved`.
 - Certificate errors: check ports 80/443 in the security group. If Let's Encrypt rate-limits
   `sslip.io`, point your own domain at the Elastic IP and set `SITE_ADDRESS` in
   `/opt/face-search/stack.env`.
@@ -137,7 +134,7 @@ First deploy notes:
   `docker compose --project-name face-search --env-file /opt/face-search/stack.env -f infra/docker-compose.prod.yml up -d`
   from `/opt/face-search/repo`.
 - **Logs:** same directory, `docker compose ... logs -f backend`.
-- **Backups:** `/opt/face-search/data` holds photos (if not in S3), the governance/audit DB and the
+- **Backups:** `/opt/face-search/data` holds photos (if not in S3) and the
   vector index. Take regular EBS snapshots (Data Lifecycle Manager).
 - **Cost:** stop the instance when idle (you keep paying for the disk and Elastic IP), or delete
   everything when the credit runs out.

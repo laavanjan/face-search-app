@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run ON the EC2 host, interactively (Session Manager):  sudo bash make-backend-env.sh
-# Creates /opt/face-search/backend.env with production settings, generating the API
-# tokens and encryption key. Prompts for the AWS key; the secret is not echoed.
+# Creates /opt/face-search/backend.env with production settings, generating an API
+# token and the encryption key. Prompts for the AWS key; the secret is not echoed.
 set -euo pipefail
 
 OUT=/opt/face-search/backend.env
@@ -19,7 +19,7 @@ read -r -s -p "AWS secret access key (hidden): " SK; echo
 gen()  { python3 -c "import secrets; print(secrets.token_urlsafe(32))"; }
 hash() { printf '%s' "$1" | sha256sum | cut -d' ' -f1; }
 
-ADMIN=$(gen); REVIEWER=$(gen); OPERATOR=$(gen); ENC=$(gen)
+TOKEN=$(gen); ENC=$(gen)
 
 umask 077
 cat > "$OUT" <<EOF
@@ -27,14 +27,13 @@ AWS_ACCESS_KEY_ID=$AK
 AWS_SECRET_ACCESS_KEY=$SK
 AWS_REGION=$REGION
 S3_BUCKET_NAME=$BUCKET
-API_KEYS=admin:admin:sha256:$(hash "$ADMIN"),reviewer:reviewer:sha256:$(hash "$REVIEWER"),operator:operator:sha256:$(hash "$OPERATOR")
+API_KEYS=me:owner:sha256:$(hash "$TOKEN")
 DATA_ENCRYPTION_KEY=$ENC
 EOF
 chmod 600 "$OUT"
 
 echo
 echo "Wrote $OUT"
-echo "Sign-in tokens (shown ONCE, save them in your password manager):"
-echo "  admin    : $ADMIN"
-echo "  reviewer : $REVIEWER"
-echo "  operator : $OPERATOR"
+echo "API token for scripts (shown ONCE, save it in your password manager):"
+echo "  $TOKEN"
+echo "Next: sudo bash set-admin-password.sh   (sets the web sign-in)"
